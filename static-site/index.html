@@ -68,42 +68,56 @@ body.theme-arena #grid{
   background:transparent;
 }
 /* Path tiles — slightly larger soft tiles */
+body.theme-arena #grid{gap:2px;background:transparent}
 body.theme-arena .c{
   background:linear-gradient(160deg,#f5faff 0%,#d8ecff 100%) !important;
-  border:1.5px solid #d4af37 !important;
-  border-radius:30% !important;
-  margin:1px !important;
-  transform:none;
-  transform-origin:center center;
+  border:1.5px solid #d4af37 !important; /* golden everywhere */
+  border-radius:28% !important;
+  margin:0 !important;
+  transform:none !important; /* no scale = no overlap */
   box-shadow:
-    0 2px 0 rgba(20,40,80,.15),
-    0 4px 8px rgba(0,0,0,.15),
+    0 2px 0 rgba(20,40,80,.12),
+    0 3px 6px rgba(0,0,0,.12),
     inset 0 1px 0 rgba(255,255,255,.9) !important;
   color:#0d47a1;
   font-weight:800;
   font-size:calc(var(--bs)/28);
   z-index:1;
   position:relative;
+  box-sizing:border-box !important;
+  width:100%;
+  height:100%;
 }
-body.theme-arena .c.step-v{transform:scaleX(1.18);border-radius:40% / 28% !important}
-body.theme-arena .c.step-h{transform:scaleY(1.18);border-radius:28% / 40% !important}
+body.theme-arena .c.step-v,
+body.theme-arena .c.step-h{
+  transform:none !important;
+  border-radius:28% !important;
+}
 body.theme-arena .c.col{
   background:var(--cell, currentColor) !important;
   background-image:none !important;
   color:#fff !important;
   text-shadow:0 1px 2px rgba(0,0,0,.4) !important;
-  border:1.5px solid #d4af37 !important;
-  margin:1px !important;
+  border:1.5px solid #d4af37 !important; /* golden on destination too */
+  margin:0 !important;
+  transform:none !important;
   box-shadow:
-    0 3px 0 rgba(0,0,0,.18),
-    0 5px 10px rgba(0,0,0,.2),
+    0 2px 0 rgba(0,0,0,.15),
+    0 4px 8px rgba(0,0,0,.18),
     inset 0 1px 0 rgba(255,255,255,.35) !important;
   filter:none !important;
   z-index:2;
   position:relative;
+  box-sizing:border-box !important;
 }
-body.theme-arena .c.col.step-v{transform:scaleX(1.18);border-radius:40% / 28% !important}
-body.theme-arena .c.col.step-h{transform:scaleY(1.18);border-radius:28% / 40% !important}
+body.theme-arena .c.col.step-v,
+body.theme-arena .c.col.step-h{
+  transform:none !important;
+  border-radius:28% !important;
+}
+body.theme-arena #ctr{
+  border:2px solid #d4af37 !important;
+}
 body.theme-arena .c.col.home-entry::after{display:none !important}
 body.theme-arena .c.home-arrow{position:relative}
 body.theme-arena .c.home-arrow::before{
@@ -139,7 +153,7 @@ body.theme-arena #board{
 /* Equal yards — same size/ratio all four corners (no bottom enlargement) */
 body.theme-arena .yard{
   border-radius:22% !important;
-  border:2px solid rgba(255,255,255,.65) !important;
+  border:2px solid #d4af37 !important;
   margin:calc(var(--bs)/15 * 0.55) !important;
   /* same colour as that player destination path */
   background: var(--cell, #888) !important;
