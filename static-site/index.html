@@ -777,7 +777,7 @@ async function toggleVoice() {
     setVoiceUI();
     post({t: 'rtc', kind: 'hello'});
     clearTimeout(window._vHello);
-    window._vHello = setTimeout(function(){ if(voiceOn) post({t:'rtc', kind:'hello'}); }, 1200);
+    window._vHello = setTimeout(function(){ if(voiceOn) post({t:'rtc', kind:'hello'}); }, 800);
   } catch (err) {
     alert('Allow microphone to use live voice chat');
     hangupVoice();
@@ -814,6 +814,8 @@ async function toggleVoice() {
 const L=6,N=2*L+3,M=L+1,Q=2*L+1,R=4*Q,LAST=R-2,HB=1000,FIN_P=HB+L-1;
 const COLORS=['red','green','yellow','blue'];
 const HEX={red:'#DF1B22',green:'#0B8E36',yellow:'#F6EB14',blue:'#243C8E'};
+/* Yards slightly darker/shifted so marble tokens read as glowing on them */
+const YARD_HEX={red:'#A01018',green:'#066B28',yellow:'#C5B40C',blue:'#182E6E'};
 const NAME={red:'Red',green:'Green',yellow:'Yellow',blue:'Blue'};
 const START={red:0,green:Q,yellow:2*Q,blue:3*Q};
 const SAFE=new Set();COLORS.forEach(c=>{SAFE.add(START[c]);SAFE.add(START[c]+Q-5)});
@@ -829,7 +831,7 @@ const YOFF={red:[0,0],green:[L+3,0],yellow:[L+3,L+3],blue:[0,L+3]};
 const yc=L/2,yd=L*.2,SPOT=[[yc-yd,yc-yd],[yc+yd,yc-yd],[yc-yd,yc+yd],[yc+yd,yc+yd]];
 const cc=M+.5,FIN={red:[cc-.75,cc],green:[cc,cc-.75],yellow:[cc+.75,cc],blue:[cc,cc+.75]};
 let FAST=false,SP=.5,BACKLOG=0;try{const v=parseFloat(localStorage.getItem('ludoSP'));if(v>0)SP=v}catch(e){}
-const sleep=ms=>new Promise(r=>setTimeout(r,FAST?0:ms*SP*(BACKLOG>2?.15:1)));
+const sleep=ms=>new Promise(r=>setTimeout(r,FAST?0:Math.min(99,ms*SP*(BACKLOG>2?.15:1))));
 
 /* ---------- build board ---------- */
 const grid=$('#grid'),yardNm={};grid.style.gridTemplate=`repeat(${N},1fr)/repeat(${N},1fr)`;
@@ -842,7 +844,7 @@ function cell(x,y,cls,col,txt){const d=document.createElement('div');d.className
   }
   if(txt)d.textContent=txt;grid.appendChild(d);return d}
 COLORS.forEach(c=>{const [ox,oy]=YOFF[c];
-  const y=cell(0,0,'yard',HEX[c]);y.style.gridArea=`${oy+1}/${ox+1}/${oy+1+L}/${ox+1+L}`;y.style.margin=`calc(var(--bs)/${N}*.55)`;y.style.setProperty('--cell',HEX[c]);
+  const y=cell(0,0,'yard',YARD_HEX[c]);y.style.gridArea=`${oy+1}/${ox+1}/${oy+1+L}/${ox+1+L}`;y.style.margin=`calc(var(--bs)/${N}*.55)`;y.style.setProperty('--cell',YARD_HEX[c]);
   // board.py-style yard anatomy (design only — colours stay theme/HEX)
   const bevel=document.createElement('div');bevel.className='yard-bevel';y.appendChild(bevel);
   const petal=document.createElement('div');petal.className='yard-petal';
@@ -1232,7 +1234,7 @@ function startTurn(){if(phase==='over')return;markProg();
   const mine=!ONLINE||c===me.color;
   say(mode[c]==='cpu'?'(CPU) rolling…':mine?'tap the dice 🎲':'is playing…');
   $('#scene').classList.remove('six','sad');$('#scene').classList.toggle('wait',mode[c]==='human'&&mine);updSkip();
-  if(mode[c]==='cpu'){const g=gen;setTimeout(()=>{if(g===gen)rollDice()},550*SP)}}
+  if(mode[c]==='cpu'){const g=gen;setTimeout(()=>{if(g===gen)rollDice()},Math.min(99,220*SP))}}
 let nextRoll=0,selfRolls=0;const predicted=[];   /* nextRoll: the server told me my next number in advance */
 function tapDice(){
   if(ONLINE){if(ready()&&phase==='roll'&&!busy&&players[cur]===me.color&&!sentRoll){sentRoll=true;
@@ -1283,7 +1285,7 @@ async function rollDice(forced){if(busy||phase!=='roll')return;busy=true;phase='
   if(mode[c]==='cpu'){await sleep(350);if(g!==gen)return;doMove(c,choose(c,mv))}
   else{const mine=!ONLINE||c===me.color,auto=mv.length===1||mv.every(i=>T[c][i]===T[c][mv[0]]);
     say(mine?`rolled ${roll} – tap a goti`:`rolled ${roll}`);if(mine)mv.forEach(i=>tokEl[c][i].classList.add('can'));
-    if(ONLINE){if(mine&&auto)setTimeout(()=>{if(g===gen&&phase==='move'&&players[cur]===c)sendMove(mv[0])},450*SP)}
+    if(ONLINE){if(mine&&auto)setTimeout(()=>{if(g===gen&&phase==='move'&&players[cur]===c)sendMove(mv[0])},Math.min(99,180*SP))}
     else if(auto){await sleep(450);if(g===gen&&phase==='move')doMove(c,mv[0])}}}
 
 async function doMove(c,i){if(busy||phase!=='move')return;const list=stepsList(c,T[c][i],roll);if(!list)return;busy=true;phase='moving';const g=gen;
@@ -1392,7 +1394,6 @@ function handle(d){
   else if(d.t==='start'){gameLive=true;appliedN=d.n||0;selfMoves=selfRolls=0;predicted.length=0;outAt=0;WINN=d.win||4;players=d.players;mode={red:'off',green:'off',yellow:'off',blue:'off'};players.forEach(c=>mode[c]='human');started=true;
     MQ.length=0;$('#online').classList.add('hide');$('#setup').classList.add('hide');$('#win').classList.add('hide');newGame()}
   else if(d.t==='resync'){if(!FAST&&synced&&(d.hard||Date.now()-lastResync>8000)){if(d.hard)hardRejoin();else resyncNow('requested by '+pn(d.c))}}   /* someone pressed Sync (ignored while replaying, and by the phone that pressed it) */
-  /* live WebRTC voice only — clip messages removed */
   else if(d.t==='rtc'){handleRtc(d)}
   else if(d.t==='roll'||d.t==='move'||d.t==='skip'||d.t==='finish'||d.t==='left'){MQ.push(d);if(!qrun)runQ()}}
 function renderPick(){const b=$('#pick');b.innerHTML='';['red','green','blue','yellow'].forEach(c=>{const x=document.createElement('button');
