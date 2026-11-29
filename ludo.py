@@ -109,74 +109,96 @@ body.theme-arena .b3{background:radial-gradient(circle,#18ffff 0,#18ffff00 70%)}
 body.theme-arena .b4{background:radial-gradient(circle,#536dfe 0,#536dfe00 70%)}
 body.theme-arena .glass{background:rgba(180,220,255,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(120,200,255,.4);box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45);color:#fff}
 body.theme-arena h1{background:linear-gradient(90deg,#00e5ff,#7c4dff,#18ffff,#536dfe);-webkit-background-clip:text;background-clip:text}
-/* ===== Arena INNER board = exact classic diagram (path + centre). Yards = atom. ===== */
-body.theme-arena #grid{gap:0;background:#ffffff}
+/* ===== Arena: original glass look + 4D depth (yards = atom) ===== */
+body.theme-arena #grid{
+  gap:1px;
+  background:transparent;
+  transform:perspective(900px) rotateX(8deg);
+  transform-style:preserve-3d;
+}
 body.theme-arena .c{
-  background:#ffffff !important;
-  border:1px solid #111111 !important;
-  border-radius:0 !important;
+  background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(200,230,255,.75)) !important;
+  border:1px solid rgba(120,200,255,.55) !important;
+  border-radius:28% !important;
   margin:0 !important;
-  box-shadow:none !important;
-  color:#111;
+  box-shadow:
+    0 4px 0 rgba(20,40,80,.25),
+    0 8px 14px rgba(0,0,0,.28),
+    inset 0 1px 0 rgba(255,255,255,.85),
+    inset 0 -3px 6px rgba(30,60,120,.12) !important;
+  color:#0d47a1;
   font-weight:800;
-  font-size:calc(var(--bs)/30);
-  display:flex;align-items:center;justify-content:center;
+  font-size:calc(var(--bs)/28);
+  transform:translateZ(8px);
+  transition:transform .15s ease, box-shadow .15s ease;
 }
 body.theme-arena .c.col{
   color:#fff !important;
-  text-shadow:0 1px 1px rgba(0,0,0,.35) !important;
-  border:1px solid #111111 !important;
-  box-shadow:none !important;
+  text-shadow:0 1px 3px rgba(0,0,0,.45) !important;
+  border:1px solid rgba(255,255,255,.4) !important;
   background-image:none !important;
+  box-shadow:
+    0 5px 0 rgba(0,0,0,.22),
+    0 10px 18px rgba(0,0,0,.3),
+    inset 0 1px 0 rgba(255,255,255,.35),
+    inset 0 -4px 8px rgba(0,0,0,.15) !important;
+  transform:translateZ(14px);
   filter:none !important;
 }
 body.theme-arena .c.col.home-entry::after{display:none !important}
-body.theme-arena .c.home-arrow{position:relative}
 body.theme-arena .c.home-arrow::before{
   content:attr(data-arrow);
   position:absolute;inset:0;
   display:flex;align-items:center;justify-content:center;
-  font-size:calc(var(--bs)/20);font-weight:900;color:#fff;
-  text-shadow:0 1px 2px #0008;pointer-events:none;line-height:1;
+  font-size:calc(var(--bs)/22);font-weight:900;color:rgba(255,255,255,.9);
+  text-shadow:0 2px 4px #0008;pointer-events:none;
 }
-body.theme-arena .c.path-safe{color:#444}
-body.theme-arena .c.path-start{font-size:calc(var(--bs)/26)}
-/* Centre: 4 triangles like destination zoom (END + arrows) */
+body.theme-arena .c.path-safe{color:#1565c0}
+/* Centre — glass 4D gem */
 body.theme-arena #ctr{
   position:relative !important;
-  border-radius:0 !important;
-  border:1px solid #111 !important;
-  box-shadow:none !important;
+  border-radius:16px !important;
+  border:1px solid rgba(255,255,255,.45) !important;
+  box-shadow:
+    0 10px 24px rgba(0,0,0,.35),
+    inset 0 1px 0 rgba(255,255,255,.5) !important;
   margin:0 !important;
-  background:#ffffff !important;
+  background:conic-gradient(from -45deg,
+    #0B8E36 0deg 90deg,
+    #F6EB14 90deg 180deg,
+    #243C8E 180deg 270deg,
+    #DF1B22 270deg 360deg) !important;
+  transform:translateZ(22px);
   overflow:hidden !important;
-  padding:0 !important;
 }
-body.theme-arena #ctr .tri{
-  position:absolute;width:100%;height:100%;left:0;top:0;pointer-events:none;
-}
-body.theme-arena #ctr .tri span{
-  position:absolute;font-size:calc(var(--bs)/42);font-weight:900;color:#fff;
-  text-shadow:0 1px 2px #0007;letter-spacing:.5px;
-}
-body.theme-arena #ctr .tri i{
-  position:absolute;font-style:normal;font-size:calc(var(--bs)/28);color:#fff;
-  text-shadow:0 1px 2px #0008;font-weight:900;
-}
-/* Play surface like printed board */
+body.theme-arena #ctr .tri{display:none !important} /* use conic; hide extra triangles if present */
 body.theme-arena #board{
-  border:3px solid #1a1a1a;
-  border-radius:6px;
-  background:#ffffff;
-  box-shadow:0 8px 28px #0005;
+  border:1px solid rgba(120,200,255,.4);
+  border-radius:22px;
+  background:rgba(180,220,255,.12);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  box-shadow:
+    0 20px 50px rgba(0,0,0,.4),
+    0 0 0 1px rgba(255,255,255,.15) inset,
+    0 0 40px rgba(80,180,255,.15);
+  transform-style:preserve-3d;
+  perspective:1000px;
 }
-/* Yards — atom only (unchanged interior) */
-body.theme-arena .yard{border-radius:28%;border:2px solid rgba(255,255,255,.55);
-  box-shadow:inset 0 0 28px rgba(255,255,255,.22),0 4px 16px rgba(0,0,0,.25),
+/* Yards — atom interior kept; 4D outer shell */
+body.theme-arena .yard{
+  border-radius:28%;
+  border:2px solid rgba(255,255,255,.55);
+  box-shadow:
+    0 10px 0 rgba(0,0,0,.2),
+    0 16px 28px rgba(0,0,0,.35),
+    inset 0 0 28px rgba(255,255,255,.22),
     inset 0 0 0 3px rgba(255,255,255,.12);
   background-image:
-    linear-gradient(145deg,rgba(255,255,255,.32) 0%,transparent 48%),
-    linear-gradient(325deg,rgba(0,0,0,.18) 0%,transparent 48%)}
+    linear-gradient(145deg,rgba(255,255,255,.35) 0%,transparent 48%),
+    linear-gradient(325deg,rgba(0,0,0,.2) 0%,transparent 48%);
+  transform:translateZ(18px);
+}
 body.theme-arena .yi{background:transparent!important;box-shadow:none!important;border:none!important}
 body.theme-arena .yard-atom{display:block;position:absolute;inset:6%;z-index:2;pointer-events:none;opacity:.98}
 body.theme-arena .yard-atom svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
