@@ -109,39 +109,65 @@ body.theme-arena .b3{background:radial-gradient(circle,#18ffff 0,#18ffff00 70%)}
 body.theme-arena .b4{background:radial-gradient(circle,#536dfe 0,#536dfe00 70%)}
 body.theme-arena .glass{background:rgba(180,220,255,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(120,200,255,.4);box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45);color:#fff}
 body.theme-arena h1{background:linear-gradient(90deg,#00e5ff,#7c4dff,#18ffff,#536dfe);-webkit-background-clip:text;background-clip:text}
-/* Arena INNER board from classic Ludo diagram (path + centre only). Yards stay atom. */
+/* ===== Arena INNER board = classic Ludo diagram (path/centre). Yards = atom only. ===== */
+body.theme-arena #grid{gap:0;background:#fff}
 body.theme-arena .c{
-  background:#ffffff;
-  border:1px solid #2a2a2a;
-  border-radius:0;
-  margin:0;
-  box-shadow:none;
-  color:#333;
-  font-weight:700;
+  background:#ffffff !important;
+  border:1px solid #111 !important;
+  border-radius:0 !important;
+  margin:0 !important;
+  box-shadow:none !important;
+  color:#111;
+  font-weight:800;
+  font-size:calc(var(--bs)/28);
+  display:flex;align-items:center;justify-content:center;
+}
+/* START squares on main track — tinted, arrow kept from JS (➤) */
+body.theme-arena .c.col:not(.home-entry):not([style*="grid-area"]){
+  /* start cells still use solid player colour */
 }
 body.theme-arena .c.col{
-  color:#fff;
-  text-shadow:none;
-  border:1px solid #1a1a1a;
-  box-shadow:none!important;
-  background-image:none!important;
-  filter:none;
+  color:#fff !important;
+  text-shadow:none !important;
+  border:1px solid #111 !important;
+  box-shadow:none !important;
+  background-image:none !important;
+  filter:none !important;
 }
-body.theme-arena .c.col.home-entry::after{display:none!important}
-/* Centre: sharp 4-colour END like diagram */
+/* Home stretch: solid colour blocks + direction arrow overlay (diagram style) */
+body.theme-arena .c.col.home-entry{position:relative}
+body.theme-arena .c.col.home-entry::after{display:none !important}
+body.theme-arena .c.home-arrow{position:relative}
+body.theme-arena .c.home-arrow::before{
+  content:attr(data-arrow);
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:calc(var(--bs)/22);font-weight:900;color:rgba(255,255,255,.95);
+  text-shadow:0 1px 2px #0008;pointer-events:none;
+}
+/* Safe stars */
+body.theme-arena .c:not(.col){color:#555}
+/* Centre END — 4 triangles, colours match our home arms:
+   red=left, green=top, yellow=right, blue=bottom */
 body.theme-arena #ctr{
-  border-radius:0;
-  border:1px solid #222;
-  box-shadow:none;
-  background:conic-gradient(from -45deg,#0B8E36 0 90deg,#F6EB14 90deg 180deg,#243C8E 180deg 270deg,#DF1B22 270deg 360deg)!important;
+  border-radius:0 !important;
+  border:1px solid #111 !important;
+  box-shadow:none !important;
+  margin:0 !important;
+  background:conic-gradient(from -45deg,
+    #0B8E36 0deg 90deg,
+    #F6EB14 90deg 180deg,
+    #243C8E 180deg 270deg,
+    #DF1B22 270deg 360deg) !important;
 }
-/* Board frame: clean white play area like diagram, glass chrome kept light */
+/* Play surface like printed board */
 body.theme-arena #board{
-  border:2px solid rgba(255,255,255,.5);
-  border-radius:12px;
-  background:rgba(255,255,255,.14);
+  border:3px solid #222;
+  border-radius:8px;
+  background:#f4f4f4;
+  box-shadow:0 8px 28px #0005;
 }
-/* Yards UNCHANGED — atom interior + rounded outer */
+/* Yards — atom design ONLY (do not change interior) */
 body.theme-arena .yard{border-radius:28%;border:2px solid rgba(255,255,255,.55);
   box-shadow:inset 0 0 28px rgba(255,255,255,.22),0 4px 16px rgba(0,0,0,.25),
     inset 0 0 0 3px rgba(255,255,255,.12);
@@ -801,9 +827,19 @@ COLORS.forEach(c=>{const [ox,oy]=YOFF[c];
   y.appendChild(pits);
   const atom=document.createElement('div');atom.className='yard-atom';atom.innerHTML="<svg viewBox='0 0 100 100' aria-hidden='true'><g fill='none' stroke='rgba(255,255,255,.92)' stroke-width='3.2' stroke-linecap='round'><ellipse cx='50' cy='50' rx='38' ry='16' transform='rotate(0 50 50)'/><ellipse cx='50' cy='50' rx='38' ry='16' transform='rotate(60 50 50)'/><ellipse cx='50' cy='50' rx='38' ry='16' transform='rotate(120 50 50)'/></g><circle cx='50' cy='32' r='5.2' fill='rgba(255,255,255,.95)'/><circle cx='50' cy='68' r='5.2' fill='rgba(255,255,255,.95)'/><circle cx='32' cy='50' r='5.2' fill='rgba(255,255,255,.95)'/><circle cx='68' cy='50' r='5.2' fill='rgba(255,255,255,.95)'/><circle cx='50' cy='50' r='7' fill='none' stroke='rgba(255,255,255,.5)' stroke-width='1.5'/></svg>";y.appendChild(atom);
   const yi=document.createElement('div');yi.className='yi';yi.style.gridArea=`${oy+2}/${ox+2}/${oy+L}/${ox+L}`;yi.style.margin=`calc(var(--bs)/${N}*.2)`;{const yn=document.createElement('div'),a=document.createElement('span'),b=document.createElement('span');yn.className='yn';a.className='a';b.className='b';yn.append(a,b);yi.appendChild(yn);yardNm[c]={box:yn,a,b}}grid.appendChild(yi)});
-PATH.forEach(([x,y],i)=>{const hc=COLORS.find(c=>START[c]===i);
-  cell(x,y,'c'+(hc?' col':''),hc?HEX[hc]:null,hc?'➤':(SAFE.has(i)?'★':''))});
-COLORS.forEach(c=>HOME[c].forEach(([x,y],i)=>{const d=cell(x,y,'c col',HEX[c]);if(i===0||i===3)d.classList.add('home-entry');}));
+PATH.forEach(([x,y],i)=>{
+  const hc=COLORS.find(c=>START[c]===i);
+  const isSafe=SAFE.has(i);
+  const d=cell(x,y,'c'+(hc?' col path-start':(isSafe?' path-safe':'')),hc?HEX[hc]:null, hc?'➤':(isSafe?'★':''));
+  if(hc) d.title='START';
+  if(isSafe && !hc) d.title='STOP';
+});
+const HOME_ARROW={red:'→',green:'↓',yellow:'←',blue:'↑'};
+COLORS.forEach(c=>HOME[c].forEach(([x,y],i)=>{
+  const d=cell(x,y,'c col home-arrow',HEX[c]);
+  d.setAttribute('data-arrow', HOME_ARROW[c]||'');
+  if(i===0||i===3)d.classList.add('home-entry');
+}));
 const ct=cell(0,0,'c');ct.id='ctr';ct.style.gridArea=`${L+1}/${L+1}/${L+4}/${L+4}`;
 
 /* ---------- dice ---------- */
