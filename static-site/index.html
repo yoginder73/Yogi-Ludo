@@ -68,13 +68,14 @@ body.theme-arena #grid{
   background:transparent;
 }
 /* Path tiles — slightly larger soft tiles */
-body.theme-arena #grid{gap:2px;background:transparent}
+body.theme-arena #grid{gap:1px;background:transparent}
 body.theme-arena .c{
   background:linear-gradient(160deg,#f5faff 0%,#d8ecff 100%) !important;
-  border:1.5px solid #d4af37 !important; /* golden everywhere */
-  border-radius:28% !important;
+  border:1.5px solid #d4af37 !important;
+  border-radius:40% / 30% !important; /* not square — soft wide look */
   margin:0 !important;
-  transform:none !important; /* no scale = no overlap */
+  transform:none;
+  transform-origin:center center;
   box-shadow:
     0 2px 0 rgba(20,40,80,.12),
     0 3px 6px rgba(0,0,0,.12),
@@ -85,22 +86,28 @@ body.theme-arena .c{
   z-index:1;
   position:relative;
   box-sizing:border-box !important;
-  width:100%;
-  height:100%;
 }
-body.theme-arena .c.step-v,
+/* vertical path: widen horizontally only (not length) */
+body.theme-arena .c.step-v{
+  transform:scaleX(1.16);
+  border-radius:42% / 28% !important;
+}
+body.theme-arena .c.step-v.side-left{transform-origin:right center}   /* grow toward left yard */
+body.theme-arena .c.step-v.side-right{transform-origin:left center}  /* grow toward right yard */
+/* horizontal path: widen vertically only (not length) */
 body.theme-arena .c.step-h{
-  transform:none !important;
-  border-radius:28% !important;
+  transform:scaleY(1.16);
+  border-radius:28% / 42% !important;
 }
+body.theme-arena .c.step-h.side-top{transform-origin:center bottom}  /* grow toward top yards */
+body.theme-arena .c.step-h.side-bot{transform-origin:center top}     /* grow toward bottom yards */
 body.theme-arena .c.col{
   background:var(--cell, currentColor) !important;
   background-image:none !important;
   color:#fff !important;
   text-shadow:0 1px 2px rgba(0,0,0,.4) !important;
-  border:1.5px solid #d4af37 !important; /* golden on destination too */
+  border:1.5px solid #d4af37 !important;
   margin:0 !important;
-  transform:none !important;
   box-shadow:
     0 2px 0 rgba(0,0,0,.15),
     0 4px 8px rgba(0,0,0,.18),
@@ -110,14 +117,13 @@ body.theme-arena .c.col{
   position:relative;
   box-sizing:border-box !important;
 }
-body.theme-arena .c.col.step-v,
-body.theme-arena .c.col.step-h{
-  transform:none !important;
-  border-radius:28% !important;
-}
-body.theme-arena #ctr{
-  border:2px solid #d4af37 !important;
-}
+body.theme-arena .c.col.step-v{transform:scaleX(1.16);border-radius:42% / 28% !important}
+body.theme-arena .c.col.step-h{transform:scaleY(1.16);border-radius:28% / 42% !important}
+body.theme-arena .c.col.step-v.side-left{transform-origin:right center}
+body.theme-arena .c.col.step-v.side-right{transform-origin:left center}
+body.theme-arena .c.col.step-h.side-top{transform-origin:center bottom}
+body.theme-arena .c.col.step-h.side-bot{transform-origin:center top}
+body.theme-arena #ctr{border:2px solid #d4af37 !important}
 body.theme-arena .c.col.home-entry::after{display:none !important}
 body.theme-arena .c.home-arrow{position:relative}
 body.theme-arena .c.home-arrow::before{
@@ -824,14 +830,26 @@ COLORS.forEach(c=>{const [ox,oy]=YOFF[c];
 PATH.forEach(([x,y],i)=>{
   const hc=COLORS.find(c=>START[c]===i);
   const isSafe=SAFE.has(i);
-  // vertical arm if in middle columns band, horizontal if in middle rows band
-  const orient = (x>=L && x<=L+2) ? ' step-v' : (y>=L && y<=L+2) ? ' step-h' : '';
+  let orient='';
+  if(x>=L && x<=L+2){
+    // vertical track — widen sideways toward yards
+    orient = x===L ? ' step-v side-left' : x===L+2 ? ' step-v side-right' : ' step-v';
+  }else if(y>=L && y<=L+2){
+    // horizontal track — widen toward yards (up/down)
+    orient = y===L ? ' step-h side-top' : y===L+2 ? ' step-h side-bot' : ' step-h';
+  }
   const d=cell(x,y,'c'+(hc?' col path-start':(isSafe?' path-safe':''))+orient,hc?HEX[hc]:null, hc?'➤':(isSafe?'★':''));
   if(hc) d.title='START';
   if(isSafe && !hc) d.title='STOP';
 });
 const HOME_ARROW={red:'→',green:'↓',yellow:'←',blue:'↑'};
-const HOME_ORIENT={red:'step-h',green:'step-v',yellow:'step-h',blue:'step-v'};
+// home sits in centre lane; widen toward that colour's yard
+const HOME_ORIENT={
+  red:'step-h side-top',     /* left arm — widen up/down; prefer outer */
+  green:'step-v side-right', /* top arm */
+  yellow:'step-h side-bot',
+  blue:'step-v side-left'
+};
 COLORS.forEach(c=>HOME[c].forEach(([x,y],i)=>{
   const d=cell(x,y,'c col home-arrow '+(HOME_ORIENT[c]||''),HEX[c]);
   d.setAttribute('data-arrow', HOME_ARROW[c]||'');
