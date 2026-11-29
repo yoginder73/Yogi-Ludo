@@ -117,10 +117,11 @@ body.theme-arena #grid{
 /* Path tiles — slightly larger soft tiles */
 body.theme-arena .c{
   background:linear-gradient(160deg,#f5faff 0%,#d8ecff 100%) !important;
-  border:1.5px solid #d4af37 !important; /* thin golden outline — always visible */
-  border-radius:36% / 30% !important;
-  margin:1px !important;                 /* gap so outlines don’t merge */
-  transform:scaleX(1.08);                /* a bit wider, no overlap */
+  border:1.5px solid #d4af37 !important;
+  border-radius:42% / 28% !important;
+  margin:0.5px 0 !important;
+  transform:scaleX(1.28);                /* maximum practical width */
+  transform-origin:center center;
   box-shadow:
     0 2px 0 rgba(20,40,80,.15),
     0 4px 8px rgba(0,0,0,.15),
@@ -138,8 +139,9 @@ body.theme-arena .c.col{
   color:#fff !important;
   text-shadow:0 1px 2px rgba(0,0,0,.4) !important;
   border:1.5px solid #d4af37 !important;
-  margin:1px !important;
-  transform:scaleX(1.08);
+  margin:0.5px 0 !important;
+  transform:scaleX(1.28);
+  transform-origin:center center;
   box-shadow:
     0 3px 0 rgba(0,0,0,.18),
     0 5px 10px rgba(0,0,0,.2),
@@ -183,23 +185,24 @@ body.theme-arena #board{
 /* Equal yards — same size/ratio all four corners (no bottom enlargement) */
 body.theme-arena .yard{
   border-radius:22% !important;
-  border:2px solid rgba(255,255,255,.55) !important;
+  border:2px solid rgba(255,255,255,.65) !important;
   margin:calc(var(--bs)/15 * 0.55) !important;
-  /* coloured glass: keep player hue, frosted translucent look */
+  /* true coloured glass: translucent player hue + frost */
+  background: color-mix(in srgb, var(--cell, #888) 58%, rgba(255,255,255,.35)) !important;
   background-image:
-    linear-gradient(145deg,rgba(255,255,255,.45) 0%,rgba(255,255,255,.08) 42%,transparent 55%),
-    linear-gradient(325deg,rgba(0,0,0,.12) 0%,transparent 50%) !important;
+    linear-gradient(145deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.12) 40%,transparent 58%),
+    linear-gradient(335deg,rgba(0,0,0,.1) 0%,transparent 45%) !important;
   background-blend-mode:soft-light,normal;
-  backdrop-filter:blur(10px) saturate(1.35);
-  -webkit-backdrop-filter:blur(10px) saturate(1.35);
+  backdrop-filter:blur(14px) saturate(1.5);
+  -webkit-backdrop-filter:blur(14px) saturate(1.5);
   box-shadow:
-    0 6px 0 rgba(0,0,0,.15),
-    0 12px 22px rgba(0,0,0,.25),
-    inset 0 0 28px rgba(255,255,255,.28),
-    inset 0 0 0 2px rgba(255,255,255,.2);
+    0 6px 0 rgba(0,0,0,.12),
+    0 14px 28px rgba(0,0,0,.22),
+    inset 0 1px 0 rgba(255,255,255,.65),
+    inset 0 -8px 20px rgba(0,0,0,.08),
+    inset 0 0 0 2px rgba(255,255,255,.25);
   box-sizing:border-box !important;
 }
-/* yard base colour from inline HEX stays — glass overlays above */
 body.theme-arena .yi{
   background:transparent!important;box-shadow:none!important;border:none!important;
   margin:calc(var(--bs)/15 * 0.15) !important;
@@ -210,8 +213,8 @@ body.theme-arena .yard-bevel,body.theme-arena .yard-petal,body.theme-arena .yard
 
 body.theme-arena .f{background:radial-gradient(circle at 28% 22%,#fffef8 0%,#f5f0e6 45%,#e8e0d4 100%);border:3px solid var(--pc)!important;border-radius:18px;box-shadow:inset 0 0 14px #fff,0 0 16px var(--pc),0 0 28px var(--pc),0 8px 18px #0006;transition:border-color .22s,box-shadow .22s}
 body.theme-arena #scene{filter:drop-shadow(0 0 10px var(--pc)) drop-shadow(0 12px 10px #0009)}
-body.theme-arena #ui{margin-top:18px;position:relative;z-index:5}
-body.theme-arena #board{margin-bottom:4px}
+body.theme-arena #ui{margin-top:4px;position:relative;z-index:5}
+body.theme-arena #board{margin-bottom:0}
 body.theme-arena .f span{background:transparent!important;box-shadow:none!important}
 body.theme-arena .f i{background:radial-gradient(circle at 35% 30%,#fff 0%,#ccc 100%)!important;box-shadow:inset 0 1px 2px #0005,0 1px 2px #0003!important}
 /* colour the pips: yellow, blue, red, green cycle */
@@ -838,7 +841,7 @@ function cell(x,y,cls,col,txt){const d=document.createElement('div');d.className
   }
   if(txt)d.textContent=txt;grid.appendChild(d);return d}
 COLORS.forEach(c=>{const [ox,oy]=YOFF[c];
-  const y=cell(0,0,'yard',HEX[c]);y.style.gridArea=`${oy+1}/${ox+1}/${oy+1+L}/${ox+1+L}`;y.style.margin=`calc(var(--bs)/${N}*.55)`;
+  const y=cell(0,0,'yard',HEX[c]);y.style.gridArea=`${oy+1}/${ox+1}/${oy+1+L}/${ox+1+L}`;y.style.margin=`calc(var(--bs)/${N}*.55)`;y.style.setProperty('--cell',HEX[c]);
   // board.py-style yard anatomy (design only — colours stay theme/HEX)
   const bevel=document.createElement('div');bevel.className='yard-bevel';y.appendChild(bevel);
   const petal=document.createElement('div');petal.className='yard-petal';
