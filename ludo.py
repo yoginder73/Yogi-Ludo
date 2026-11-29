@@ -109,98 +109,90 @@ body.theme-arena .b3{background:radial-gradient(circle,#18ffff 0,#18ffff00 70%)}
 body.theme-arena .b4{background:radial-gradient(circle,#536dfe 0,#536dfe00 70%)}
 body.theme-arena .glass{background:rgba(180,220,255,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(120,200,255,.4);box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45);color:#fff}
 body.theme-arena h1{background:linear-gradient(90deg,#00e5ff,#7c4dff,#18ffff,#536dfe);-webkit-background-clip:text;background-clip:text}
-/* ===== Arena: original glass look + 4D depth (yards = atom) ===== */
+/* ===== Arena glass + depth (no perspective warp) ===== */
 body.theme-arena #grid{
-  gap:1px;
+  gap:0;
   background:transparent;
-  transform:perspective(900px) rotateX(8deg);
-  transform-style:preserve-3d;
 }
+/* Path tiles — slightly larger soft tiles */
 body.theme-arena .c{
-  background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(200,230,255,.75)) !important;
-  border:1px solid rgba(120,200,255,.55) !important;
-  border-radius:28% !important;
-  margin:0 !important;
+  background:linear-gradient(160deg,#f5faff 0%,#d8ecff 100%) !important;
+  border:1px solid rgba(100,180,255,.45) !important;
+  border-radius:30% !important;
+  margin:0.5px !important;
   box-shadow:
-    0 4px 0 rgba(20,40,80,.25),
-    0 8px 14px rgba(0,0,0,.28),
-    inset 0 1px 0 rgba(255,255,255,.85),
-    inset 0 -3px 6px rgba(30,60,120,.12) !important;
+    0 3px 0 rgba(20,40,80,.18),
+    0 5px 10px rgba(0,0,0,.18),
+    inset 0 1px 0 rgba(255,255,255,.9) !important;
   color:#0d47a1;
   font-weight:800;
   font-size:calc(var(--bs)/28);
-  transform:translateZ(8px);
-  transition:transform .15s ease, box-shadow .15s ease;
 }
+/* Destination / start — solid player colour (entry path colourful) */
 body.theme-arena .c.col{
-  color:#fff !important;
-  text-shadow:0 1px 3px rgba(0,0,0,.45) !important;
-  border:1px solid rgba(255,255,255,.4) !important;
+  background:var(--cell, currentColor) !important;
   background-image:none !important;
+  color:#fff !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.4) !important;
+  border:1px solid rgba(255,255,255,.4) !important;
   box-shadow:
-    0 5px 0 rgba(0,0,0,.22),
-    0 10px 18px rgba(0,0,0,.3),
-    inset 0 1px 0 rgba(255,255,255,.35),
-    inset 0 -4px 8px rgba(0,0,0,.15) !important;
-  transform:translateZ(14px);
+    0 4px 0 rgba(0,0,0,.2),
+    0 6px 12px rgba(0,0,0,.25),
+    inset 0 1px 0 rgba(255,255,255,.35) !important;
   filter:none !important;
 }
 body.theme-arena .c.col.home-entry::after{display:none !important}
+body.theme-arena .c.home-arrow{position:relative}
 body.theme-arena .c.home-arrow::before{
   content:attr(data-arrow);
   position:absolute;inset:0;
   display:flex;align-items:center;justify-content:center;
-  font-size:calc(var(--bs)/22);font-weight:900;color:rgba(255,255,255,.9);
-  text-shadow:0 2px 4px #0008;pointer-events:none;
+  font-size:calc(var(--bs)/22);font-weight:900;color:rgba(255,255,255,.95);
+  text-shadow:0 1px 3px #0008;pointer-events:none;
 }
 body.theme-arena .c.path-safe{color:#1565c0}
-/* Centre — glass 4D gem */
 body.theme-arena #ctr{
   position:relative !important;
-  border-radius:16px !important;
-  border:1px solid rgba(255,255,255,.45) !important;
-  box-shadow:
-    0 10px 24px rgba(0,0,0,.35),
-    inset 0 1px 0 rgba(255,255,255,.5) !important;
-  margin:0 !important;
+  border-radius:14px !important;
+  border:1px solid rgba(255,255,255,.5) !important;
+  box-shadow:0 8px 20px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.45) !important;
+  margin:1px !important;
   background:conic-gradient(from -45deg,
     #0B8E36 0deg 90deg,
     #F6EB14 90deg 180deg,
     #243C8E 180deg 270deg,
     #DF1B22 270deg 360deg) !important;
-  transform:translateZ(22px);
   overflow:hidden !important;
 }
-body.theme-arena #ctr .tri{display:none !important} /* use conic; hide extra triangles if present */
+body.theme-arena #ctr .tri{display:none !important}
 body.theme-arena #board{
   border:1px solid rgba(120,200,255,.4);
-  border-radius:22px;
+  border-radius:20px;
   background:rgba(180,220,255,.12);
   backdrop-filter:blur(14px);
   -webkit-backdrop-filter:blur(14px);
-  box-shadow:
-    0 20px 50px rgba(0,0,0,.4),
-    0 0 0 1px rgba(255,255,255,.15) inset,
-    0 0 40px rgba(80,180,255,.15);
-  transform-style:preserve-3d;
-  perspective:1000px;
+  box-shadow:0 16px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.2);
 }
-/* Yards — atom interior kept; 4D outer shell */
+/* Equal yards — same size/ratio all four corners (no bottom enlargement) */
 body.theme-arena .yard{
-  border-radius:28%;
-  border:2px solid rgba(255,255,255,.55);
+  border-radius:22% !important;
+  border:2px solid rgba(255,255,255,.55) !important;
+  margin:calc(var(--bs)/15 * 0.55) !important;
   box-shadow:
-    0 10px 0 rgba(0,0,0,.2),
-    0 16px 28px rgba(0,0,0,.35),
-    inset 0 0 28px rgba(255,255,255,.22),
-    inset 0 0 0 3px rgba(255,255,255,.12);
+    0 6px 0 rgba(0,0,0,.18),
+    0 12px 22px rgba(0,0,0,.28),
+    inset 0 0 24px rgba(255,255,255,.2),
+    inset 0 0 0 2px rgba(255,255,255,.12);
   background-image:
-    linear-gradient(145deg,rgba(255,255,255,.35) 0%,transparent 48%),
-    linear-gradient(325deg,rgba(0,0,0,.2) 0%,transparent 48%);
-  transform:translateZ(18px);
+    linear-gradient(145deg,rgba(255,255,255,.32) 0%,transparent 48%),
+    linear-gradient(325deg,rgba(0,0,0,.18) 0%,transparent 48%);
+  box-sizing:border-box !important;
 }
-body.theme-arena .yi{background:transparent!important;box-shadow:none!important;border:none!important}
-body.theme-arena .yard-atom{display:block;position:absolute;inset:6%;z-index:2;pointer-events:none;opacity:.98}
+body.theme-arena .yi{
+  background:transparent!important;box-shadow:none!important;border:none!important;
+  margin:calc(var(--bs)/15 * 0.15) !important;
+}
+body.theme-arena .yard-atom{display:block;position:absolute;inset:7%;z-index:2;pointer-events:none;opacity:.98}
 body.theme-arena .yard-atom svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 body.theme-arena .yard-bevel,body.theme-arena .yard-petal,body.theme-arena .yard-disc,body.theme-arena .yard-pits{display:none!important}
 
@@ -827,13 +819,14 @@ const sleep=ms=>new Promise(r=>setTimeout(r,FAST?0:ms*SP*(BACKLOG>2?.15:1)));
 const grid=$('#grid'),yardNm={};grid.style.gridTemplate=`repeat(${N},1fr)/repeat(${N},1fr)`;
 function cell(x,y,cls,col,txt){const d=document.createElement('div');d.className=cls;d.style.gridColumn=x+1;d.style.gridRow=y+1;
   if(col){
-    const solid=document.body.classList.contains('theme-arena');
-    d.style.background=solid?col:`linear-gradient(145deg,${col},${col}bb)`;
-    d.style.boxShadow=solid?'none':`0 0 8px ${col}aa`;
+    // Always store solid colour; themes style via CSS. Inline solid prevents dark/wrong fills.
+    d.style.setProperty('--cell', col);
+    d.style.background=col;
+    d.style.boxShadow=`0 0 8px ${col}55`;
   }
   if(txt)d.textContent=txt;grid.appendChild(d);return d}
 COLORS.forEach(c=>{const [ox,oy]=YOFF[c];
-  const y=cell(0,0,'yard',HEX[c]);y.style.gridArea=`${oy+1}/${ox+1}/${oy+1+L}/${ox+1+L}`;y.style.margin=`calc(var(--bs)/${N}*.75)`;
+  const y=cell(0,0,'yard',HEX[c]);y.style.gridArea=`${oy+1}/${ox+1}/${oy+1+L}/${ox+1+L}`;y.style.margin=`calc(var(--bs)/${N}*.55)`;
   // board.py-style yard anatomy (design only — colours stay theme/HEX)
   const bevel=document.createElement('div');bevel.className='yard-bevel';y.appendChild(bevel);
   const petal=document.createElement('div');petal.className='yard-petal';
