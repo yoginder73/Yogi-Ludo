@@ -76,9 +76,9 @@ body.theme-arena #grid{gap:2px;background:transparent}
 body.theme-arena .c{
   background:linear-gradient(160deg,#f5faff 0%,#d8ecff 100%) !important;
   border:1.5px solid #d4af37 !important;
-  border-radius:36% / 30% !important;
+  border-radius:34% / 28% !important;
   margin:0 !important;
-  transform:none !important;
+  transform:none;
   transform-origin:center center;
   box-shadow:
     0 2px 0 rgba(20,40,80,.12),
@@ -91,28 +91,32 @@ body.theme-arena .c{
   position:relative;
   box-sizing:border-box !important;
 }
-/* outer rails only — grow toward yards, not into centre/home lane */
+/* Outer rails: shift/widen toward yards only (not along path length) */
 body.theme-arena .c.step-v.side-left{
-  transform:scaleX(1.12) !important;
-  transform-origin:right center !important;
+  transform:scaleX(1.14);
+  transform-origin:right center;
   border-radius:40% / 28% !important;
+  z-index:1;
 }
 body.theme-arena .c.step-v.side-right{
-  transform:scaleX(1.12) !important;
-  transform-origin:left center !important;
+  transform:scaleX(1.14);
+  transform-origin:left center;
   border-radius:40% / 28% !important;
+  z-index:1;
 }
 body.theme-arena .c.step-h.side-top{
-  transform:scaleY(1.12) !important;
-  transform-origin:center bottom !important;
+  transform:scaleY(1.14);
+  transform-origin:center bottom;
   border-radius:28% / 40% !important;
+  z-index:1;
 }
 body.theme-arena .c.step-h.side-bot{
-  transform:scaleY(1.12) !important;
-  transform-origin:center top !important;
+  transform:scaleY(1.14);
+  transform-origin:center top;
   border-radius:28% / 40% !important;
+  z-index:1;
 }
-/* destination / start colours — never scale (fixes red/green/yellow/blue overlap) */
+/* Destination entry path: wider steps (perp. to travel) — no length scale = no chain overlap */
 body.theme-arena .c.col{
   background:var(--cell, currentColor) !important;
   background-image:none !important;
@@ -120,7 +124,6 @@ body.theme-arena .c.col{
   text-shadow:0 1px 2px rgba(0,0,0,.4) !important;
   border:1.5px solid #d4af37 !important;
   margin:0 !important;
-  transform:none !important;
   box-shadow:
     0 2px 0 rgba(0,0,0,.15),
     0 4px 8px rgba(0,0,0,.18),
@@ -129,7 +132,17 @@ body.theme-arena .c.col{
   z-index:3;
   position:relative;
   box-sizing:border-box !important;
-  border-radius:30% !important;
+  border-radius:32% !important;
+  transform:none;
+  transform-origin:center center;
+}
+body.theme-arena .c.col.step-v{
+  transform:scaleX(1.16);
+  border-radius:42% / 30% !important;
+}
+body.theme-arena .c.col.step-h{
+  transform:scaleY(1.16);
+  border-radius:30% / 42% !important;
 }
 body.theme-arena #ctr{border:2px solid #d4af37 !important}
 body.theme-arena .c.col.home-entry::after{display:none !important}
@@ -869,9 +882,9 @@ PATH.forEach(([x,y],i)=>{
   if(isSafe && !hc) d.title='STOP';
 });
 const HOME_ARROW={red:'→',green:'↓',yellow:'←',blue:'↑'};
-// Destination cells: no scale (avoids overlap with side steps)
+const HOME_DIR={red:'step-h',green:'step-v',yellow:'step-h',blue:'step-v'};
 COLORS.forEach(c=>HOME[c].forEach(([x,y],i)=>{
-  const d=cell(x,y,'c col home-arrow',HEX[c]);
+  const d=cell(x,y,'c col home-arrow '+(HOME_DIR[c]||''),HEX[c]);
   d.setAttribute('data-arrow', HOME_ARROW[c]||'');
   d.style.setProperty('--cell', HEX[c]);
   if(i===0||i===3)d.classList.add('home-entry');
