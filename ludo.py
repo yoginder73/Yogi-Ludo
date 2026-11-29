@@ -684,10 +684,9 @@ function tuneReceiver(pc) {
   try {
     pc.getReceivers().forEach(r => {
       if (r.track && r.track.kind === 'audio') {
-        // Chrome: prefer low playout delay (~20ms)
-        if ('playoutDelayHint' in r) r.playoutDelayHint = 0.02;
-        // Newer: jitterBufferTarget in seconds
-        if ('jitterBufferTarget' in r) r.jitterBufferTarget = 0.03;
+        // Prefer low mouth-to-ear delay (network path only — not dice/token SP)
+        if ('playoutDelayHint' in r) r.playoutDelayHint = 0.015;
+        if ('jitterBufferTarget' in r) r.jitterBufferTarget = 0.02;
       }
     });
   } catch (e) {}
@@ -878,7 +877,7 @@ const YOFF={red:[0,0],green:[L+3,0],yellow:[L+3,L+3],blue:[0,L+3]};
 const yc=L/2,yd=L*.2,SPOT=[[yc-yd,yc-yd],[yc+yd,yc-yd],[yc-yd,yc+yd],[yc+yd,yc+yd]];
 const cc=M+.5,FIN={red:[cc-.75,cc],green:[cc,cc-.75],yellow:[cc+.75,cc],blue:[cc,cc+.75]};
 let FAST=false,SP=.5,BACKLOG=0;try{const v=parseFloat(localStorage.getItem('ludoSP'));if(v>0)SP=v}catch(e){}
-const sleep=ms=>new Promise(r=>setTimeout(r,FAST?0:Math.min(99,ms*SP*(BACKLOG>2?.15:1))));
+const sleep=ms=>new Promise(r=>setTimeout(r,FAST?0:ms*SP*(BACKLOG>2?.15:1)));
 
 /* ---------- build board ---------- */
 const grid=$('#grid'),yardNm={};grid.style.gridTemplate=`repeat(${N},1fr)/repeat(${N},1fr)`;
@@ -1281,7 +1280,7 @@ function startTurn(){if(phase==='over')return;markProg();
   const mine=!ONLINE||c===me.color;
   say(mode[c]==='cpu'?'(CPU) rolling…':mine?'tap the dice 🎲':'is playing…');
   $('#scene').classList.remove('six','sad');$('#scene').classList.toggle('wait',mode[c]==='human'&&mine);updSkip();
-  if(mode[c]==='cpu'){const g=gen;setTimeout(()=>{if(g===gen)rollDice()},Math.min(99,220*SP))}}
+  if(mode[c]==='cpu'){const g=gen;setTimeout(()=>{if(g===gen)rollDice()},550*SP)}}
 let nextRoll=0,selfRolls=0;const predicted=[];   /* nextRoll: the server told me my next number in advance */
 function tapDice(){
   if(ONLINE){if(ready()&&phase==='roll'&&!busy&&players[cur]===me.color&&!sentRoll){sentRoll=true;
@@ -1332,7 +1331,7 @@ async function rollDice(forced){if(busy||phase!=='roll')return;busy=true;phase='
   if(mode[c]==='cpu'){await sleep(350);if(g!==gen)return;doMove(c,choose(c,mv))}
   else{const mine=!ONLINE||c===me.color,auto=mv.length===1||mv.every(i=>T[c][i]===T[c][mv[0]]);
     say(mine?`rolled ${roll} – tap a goti`:`rolled ${roll}`);if(mine)mv.forEach(i=>tokEl[c][i].classList.add('can'));
-    if(ONLINE){if(mine&&auto)setTimeout(()=>{if(g===gen&&phase==='move'&&players[cur]===c)sendMove(mv[0])},Math.min(99,180*SP))}
+    if(ONLINE){if(mine&&auto)setTimeout(()=>{if(g===gen&&phase==='move'&&players[cur]===c)sendMove(mv[0])},450*SP)}
     else if(auto){await sleep(450);if(g===gen&&phase==='move')doMove(c,mv[0])}}}
 
 async function doMove(c,i){if(busy||phase!=='move')return;const list=stepsList(c,T[c][i],roll);if(!list)return;busy=true;phase='moving';const g=gen;
@@ -1402,24 +1401,24 @@ let wsFails=0;
 function openWS(g){let opened=false,w;
   try{w=new WebSocket(`${(BASE||location.origin).replace(/^http/,'ws')}/ws?room=${me.room}&id=${me.id}&after=${lastN}`)}catch(e){ws=null;startPoll(g);return}
   ws=w;
-  const fb=setTimeout(()=>{if(!opened&&g===pollGen){try{w.close()}catch(e){}ws=null;startPoll(g)}},4500);   // WebSocket blocked -> use long-poll instead
+  const fb=setTimeout(()=>{if(!opened&&g===pollGen){try{w.close()}catch(e){}ws=null;startPoll(g)}},2800);   // WebSocket blocked -> long-poll sooner
   w.onopen=()=>{opened=true;wsFails=0;lastPongAt=Date.now();clearTimeout(fb);onErr('')};
   w.onmessage=e=>{if(g!==pollGen)return;let d;try{d=JSON.parse(e.data)}catch(x){return}if(d.t==='pong'){gotPong(d.ts);return}if(d.t==='next'){nextRoll=d.v;return}if(d.n){if(d.n<=lastN)return;lastN=d.n}handle(d)};
-  w.onclose=()=>{clearTimeout(fb);if(g!==pollGen||!ONLINE||ws!==w)return;ws=null;if(opened){onErr('Reconnecting…');setTimeout(()=>{if(g===pollGen&&ONLINE)openWS(g)},Math.min(600*2**wsFails++,8000))}}}
+  w.onclose=()=>{clearTimeout(fb);if(g!==pollGen||!ONLINE||ws!==w)return;ws=null;if(opened){onErr('Reconnecting…');setTimeout(()=>{if(g===pollGen&&ONLINE)openWS(g)},Math.min(400*2**wsFails++,6000))}}}
 const rs=ms=>new Promise(r=>setTimeout(r,ms));
 const RTT=[];
 function showNet(ms){const e=$('#net');e.classList.remove('hide');e.textContent=(ms<200?'🟢 ':ms<400?'🟡 ':'🔴 ')+ms+' ms'}
 function gotPong(ts){lastPongAt=Date.now();RTT.push(Math.round(performance.now()-ts));if(RTT.length>5)RTT.shift();showNet([...RTT].sort((a,b)=>a-b)[RTT.length>>1])}   /* median of the last 5 = steady number */
 async function pingLoop(g){
   while(g===pollGen&&ONLINE){
-    if(document.hidden){await rs(4000);continue}
+    if(document.hidden){await rs(3000);continue}
     if(ws&&ws.readyState===1){
-      if(Date.now()-lastPongAt>12000){const w=ws;ws=null;try{w.close()}catch(x){}onErr('Reconnecting…');openWS(g);await rs(1000);continue}   /* no answer for 12 s = dead link (phone changed network): reconnect now */
-      try{ws.send(JSON.stringify({t:'ping',ts:performance.now()}))}catch(x){}await rs(4000);continue}   /* real game-connection round trip, no HTTP/TLS overhead */
+      if(Date.now()-lastPongAt>8000){const w=ws;ws=null;try{w.close()}catch(x){}onErr('Reconnecting…');openWS(g);await rs(600);continue}   /* no answer 8s = dead link: reconnect */
+      try{ws.send(JSON.stringify({t:'ping',ts:performance.now()}))}catch(x){}await rs(2500);continue}   /* RTT probe — not animation speed */
     const t=performance.now();
-    try{await fetch(BASE+'/health',{cache:'no-store'});showNet(Math.round(performance.now()-t))}   /* long-poll fallback only */
+    try{await fetch(BASE+'/health',{cache:'no-store'});showNet(Math.round(performance.now()-t))}
     catch(x){const e=$('#net');e.classList.remove('hide');e.textContent='🔴 offline'}
-    await rs(10000)}
+    await rs(6000)}
   $('#net').classList.add('hide')}
 function startPoll(g){if(pollingGen===g)return;pollingGen=g;pollLoop(g)}   /* one poller per connection generation: an old poller still waiting must not block the new one */
 async function pollLoop(g){let fails=0;
@@ -1432,7 +1431,7 @@ async function pollLoop(g){let fails=0;
       if(j.on){onlineOn=j.on;renderSeats();updSkip()}
       for(const d of j.msgs){if(d.n<=lastN)continue;lastN=d.n;handle(d)}
       if(!j.more&&!synced){synced=true;if(!qrun&&!MQ.length)FAST=false}
-    }catch(e){if(g!==pollGen)return;fails++;onErr('Reconnecting…');await rs(Math.min(700*fails,8000))}}}
+    }catch(e){if(g!==pollGen)return;fails++;onErr('Reconnecting…');await rs(Math.min(400*fails,5000))}}}
 function handle(d){
   if(d.t==='lobby'){names={};Object.entries(d.seats).forEach(([c,n])=>names[c]=n);Object.assign(gameNames,names);me.host=d.host===me.color;lobbySeats=d.seats;lobbyHost=d.host;renderLobby();if(started&&phase!=='over')$('#fin').classList.toggle('hide',!me.host)}
   else if(d.t==='presence'){onlineOn=d.on;renderSeats();updSkip()}
