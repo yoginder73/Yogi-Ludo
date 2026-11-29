@@ -109,31 +109,59 @@ body.theme-arena .b3{background:radial-gradient(circle,#18ffff 0,#18ffff00 70%)}
 body.theme-arena .b4{background:radial-gradient(circle,#536dfe 0,#536dfe00 70%)}
 body.theme-arena .glass{background:rgba(180,220,255,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(120,200,255,.4);box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45);color:#fff}
 body.theme-arena h1{background:linear-gradient(90deg,#00e5ff,#7c4dff,#18ffff,#536dfe);-webkit-background-clip:text;background-clip:text}
-body.theme-arena .c{background:linear-gradient(145deg,#f7fbff,#e3eefc);border:1px solid rgba(120,180,220,.45);border-radius:6px;margin:.4px;box-shadow:inset 0 -1px 2px #0001;color:#1565c0}
-body.theme-arena .c.col{color:#fff;text-shadow:0 1px 3px #0006;border-color:rgba(255,255,255,.35);box-shadow:inset 0 0 10px rgba(255,255,255,.15)}
-/* soft colour overlap on first home-stretch cells (1st & nearby steps) */
-body.theme-arena .c.col.home-entry{position:relative;overflow:visible;z-index:2}
-body.theme-arena .c.col.home-entry::after{content:"";position:absolute;inset:-18% -12%;border-radius:40%;
-  background:inherit;opacity:.55;filter:blur(1px);z-index:-1;pointer-events:none}
-body.theme-arena .yard{border-radius:10px;border:1px solid rgba(255,255,255,.45);box-shadow:inset 0 0 30px rgba(255,255,255,.2),0 0 16px rgba(80,200,255,.25);
-  /* subtle bevel like reference */
+/* Arena INNER board from classic Ludo diagram (path + centre only). Yards stay atom. */
+body.theme-arena .c{
+  background:#ffffff;
+  border:1px solid #2a2a2a;
+  border-radius:0;
+  margin:0;
+  box-shadow:none;
+  color:#333;
+  font-weight:700;
+}
+body.theme-arena .c.col{
+  color:#fff;
+  text-shadow:none;
+  border:1px solid #1a1a1a;
+  box-shadow:none!important;
+  background-image:none!important;
+  filter:none;
+}
+body.theme-arena .c.col.home-entry::after{display:none!important}
+/* Centre: sharp 4-colour END like diagram */
+body.theme-arena #ctr{
+  border-radius:0;
+  border:1px solid #222;
+  box-shadow:none;
+  background:conic-gradient(from -45deg,#0B8E36 0 90deg,#F6EB14 90deg 180deg,#243C8E 180deg 270deg,#DF1B22 270deg 360deg)!important;
+}
+/* Board frame: clean white play area like diagram, glass chrome kept light */
+body.theme-arena #board{
+  border:2px solid rgba(255,255,255,.5);
+  border-radius:12px;
+  background:rgba(255,255,255,.14);
+}
+/* Yards UNCHANGED — atom interior + rounded outer */
+body.theme-arena .yard{border-radius:28%;border:2px solid rgba(255,255,255,.55);
+  box-shadow:inset 0 0 28px rgba(255,255,255,.22),0 4px 16px rgba(0,0,0,.25),
+    inset 0 0 0 3px rgba(255,255,255,.12);
   background-image:
-    linear-gradient(135deg,rgba(255,255,255,.28) 0%,transparent 42%),
-    linear-gradient(315deg,rgba(0,0,0,.2) 0%,transparent 42%)}
+    linear-gradient(145deg,rgba(255,255,255,.32) 0%,transparent 48%),
+    linear-gradient(325deg,rgba(0,0,0,.18) 0%,transparent 48%)}
 body.theme-arena .yi{background:transparent!important;box-shadow:none!important;border:none!important}
-body.theme-arena .yard-atom{display:block;position:absolute;inset:8%;z-index:2;pointer-events:none;opacity:.95}
-body.theme-arena .yard-atom svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+body.theme-arena .yard-atom{display:block;position:absolute;inset:6%;z-index:2;pointer-events:none;opacity:.98}
+body.theme-arena .yard-atom svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 body.theme-arena .yard-bevel,body.theme-arena .yard-petal,body.theme-arena .yard-disc,body.theme-arena .yard-pits{display:none!important}
 body.theme-arena #board{border:1px solid rgba(120,200,255,.35);border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);
   background:rgba(180,220,255,.10);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-body.theme-arena #ctr{border-radius:8px;border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 0 25px #fff6}
 body.theme-arena button{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(120,200,255,.4);backdrop-filter:blur(8px)}
 body.theme-arena select,body.theme-arena input{background:rgba(0,0,0,.2);color:#fff;border:1px solid rgba(255,255,255,.3)}
 body.theme-arena .ov{background:rgba(5,15,40,.5);backdrop-filter:blur(6px)}
 body.theme-arena .by,body.theme-arena .row span{color:rgba(255,255,255,.9)}
 body.theme-arena #scene{filter:drop-shadow(0 12px 10px #0009)}
 /* Arena dice: cream die + multi-colour pips (like reference) */
-body.theme-arena .f{background:radial-gradient(circle at 28% 22%,#fffef8 0%,#f5f0e6 45%,#e8e0d4 100%);border:2px solid #d4cfc4;border-radius:18px;box-shadow:inset 0 0 14px #fff,0 8px 18px #0006}
+body.theme-arena .f{background:radial-gradient(circle at 28% 22%,#fffef8 0%,#f5f0e6 45%,#e8e0d4 100%);border:3px solid var(--pc)!important;border-radius:18px;box-shadow:inset 0 0 14px #fff,0 0 16px var(--pc),0 0 28px var(--pc),0 8px 18px #0006;transition:border-color .22s,box-shadow .22s}
+body.theme-arena #scene{filter:drop-shadow(0 0 10px var(--pc)) drop-shadow(0 12px 10px #0009)}
 body.theme-arena .f span{background:transparent!important;box-shadow:none!important}
 body.theme-arena .f i{background:radial-gradient(circle at 35% 30%,#fff 0%,#ccc 100%)!important;box-shadow:inset 0 1px 2px #0005,0 1px 2px #0003!important}
 /* colour the pips: yellow, blue, red, green cycle */
@@ -151,10 +179,10 @@ body.theme-arena .f span:nth-child(9) i{background:radial-gradient(circle at 35%
 
 
 
-#voiceBtn{position:fixed;bottom:14px;right:14px;z-index:40;width:48px;height:48px;border-radius:50%;font-size:20px;display:none;align-items:center;justify-content:center;padding:0;box-shadow:0 4px 16px #0007;touch-action:none;user-select:none}
+#voiceBtn{position:fixed;bottom:18px;right:14px;z-index:40;width:48px;height:48px;border-radius:50%;font-size:20px;display:none;align-items:center;justify-content:center;padding:0;box-shadow:0 4px 16px #0007;touch-action:none;user-select:none}
 #voiceBtn.on{background:linear-gradient(180deg,#2de08a,#1a9e5c)!important;box-shadow:0 0 18px #2de08a99}
 #voiceBtn.muted{background:linear-gradient(180deg,#666,#444)!important;opacity:.85}
-#voiceHint{position:fixed;bottom:70px;right:12px;z-index:41;background:rgba(0,0,0,.8);color:#fff;padding:8px 12px;border-radius:12px;font-size:12px;display:none;pointer-events:none;max-width:70vw;text-align:center}
+#voiceHint{position:fixed;bottom:74px;right:12px;z-index:41;background:rgba(0,0,0,.8);color:#fff;padding:8px 12px;border-radius:12px;font-size:12px;display:none;pointer-events:none;max-width:70vw;text-align:center}
 #voicePlay{position:fixed;bottom:70px;left:12px;z-index:40;max-width:50vw;font-size:12px;padding:6px 10px;border-radius:12px;display:none;background:rgba(0,0,0,.7);color:#fff;pointer-events:none}
 
 #themePick{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0 12px}
@@ -270,7 +298,7 @@ input::placeholder{color:#ffffffaa}
 @keyframes rice{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx,8px),20px);opacity:0}}
 #tools{position:fixed;top:8px;right:8px;z-index:6;display:flex;gap:6px}
 #tools button{padding:5px 10px;font-size:12px;background:rgba(255,255,255,.18)}
-#net{position:fixed;bottom:6px;right:8px;font-size:11px;z-index:6;padding:2px 9px;border-radius:10px;background:rgba(0,0,0,.4)}
+#net{position:fixed;bottom:8px;left:8px;right:auto;font-size:11px;z-index:6;padding:2px 9px;border-radius:10px;background:rgba(0,0,0,.4)}
 body.lite{animation:none;background:linear-gradient(135deg,#1b0b3a,#0b2a5b,#3a0b4f)}
 body.lite .blob{display:none}
 body.lite .glass,body.lite .ov{backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -410,12 +438,24 @@ body.lite .dm svg{filter:none}
   <h2 style="margin:0 0 4px">🌐 Play Online</h2>
   <div id="onJoin">
     <div id="srv" class="hide" style="font-size:12px;opacity:.9;margin:4px 0 8px;word-break:break-all"></div>
+    <div style="margin:2px 0;font-size:13px;font-weight:700;text-align:center">🎨 Board theme</div>
+    <div id="themePick4" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 0 10px">
+      <button type="button" data-theme="glass" style="padding:10px 12px;border-radius:12px;font-size:13px;font-weight:700">✨ Glass</button>
+      <button type="button" data-theme="classic" style="padding:10px 12px;border-radius:12px;font-size:13px;font-weight:700">🎲 Classic</button>
+      <button type="button" data-theme="arena" style="padding:10px 12px;border-radius:12px;font-size:13px;font-weight:700">🏟️ Arena</button>
+    </div>
     <input id="pname" maxlength="14" placeholder="Your name" autocomplete="off">
     <div class="row"><button id="mkRoom" style="width:100%">➕ Create room (be the host)</button></div>
     <div style="opacity:.8;font-size:13px">— or join a friend's room —</div>
     <div class="row"><input id="rcode" maxlength="4" placeholder="CODE" autocomplete="off"><button id="joinRoom">Join</button></div>
   </div>
   <div id="onLobby" class="hide">
+    <div style="margin:4px 0 2px;font-size:14px;font-weight:700;text-align:center">🎨 Board theme</div>
+    <div id="themePick3" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 0 10px">
+      <button type="button" data-theme="glass" style="padding:10px 12px;border-radius:12px;font-size:13px;font-weight:700">✨ Glass</button>
+      <button type="button" data-theme="classic" style="padding:10px 12px;border-radius:12px;font-size:13px;font-weight:700">🎲 Classic</button>
+      <button type="button" data-theme="arena" style="padding:10px 12px;border-radius:12px;font-size:13px;font-weight:700">🏟️ Arena</button>
+    </div>
     <div style="opacity:.85;font-size:13px">Room code</div><div id="rc"></div>
     <div class="row"><button id="shareBtn">📤 Invite friends</button><button id="copyBtn">📋 Copy link</button></div>
     <div style="font-size:13px;opacity:.85;margin-top:6px">Pick your start corner</div>
@@ -442,11 +482,18 @@ const $=s=>document.querySelector(s);
 const RTC_CFG = {
   iceServers: [
     {urls: 'stun:stun.l.google.com:19302'},
-    {urls: 'stun:stun1.l.google.com:19302'}
+    {urls: 'stun:stun1.l.google.com:19302'},
+    {urls: 'stun:stun.cloudflare.com:3478'},
+    // Public TURN relays so voice works across cities / mobile data (not only LAN)
+    {urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject'},
+    {urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject'},
+    {urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject'},
+    {urls: 'turns:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject'}
   ],
   bundlePolicy: 'max-bundle',
   rtcpMuxPolicy: 'require',
-  iceCandidatePoolSize: 2
+  iceCandidatePoolSize: 4,
+  iceTransportPolicy: 'all'
 };
 let localStream = null;
 let voiceOn = false;
@@ -589,7 +636,25 @@ async function createPeer(remoteId, polite) {
     if (el) { el.style.display = 'block'; el.textContent = '🔊 Voice connected'; }
   };
   pc.onconnectionstatechange = () => {
-    if (pc.connectionState === 'connected') tuneReceiver(pc);
+    const st = pc.connectionState;
+    if (st === 'connected') {
+      tuneReceiver(pc);
+      const el = $('#voicePlay');
+      if (el) { el.style.display = 'block'; el.textContent = '🔊 Voice connected'; }
+    } else if (st === 'failed' || st === 'disconnected') {
+      // Cross-network: try ICE restart once
+      try {
+        if (st === 'failed' && entry.pc && entry.pc.restartIce) {
+          entry.pc.restartIce();
+          makeOffer(remoteId).catch(() => {});
+        }
+      } catch (err) {}
+    }
+  };
+  pc.oniceconnectionstatechange = () => {
+    if (pc.iceConnectionState === 'failed') {
+      try { pc.restartIce && pc.restartIce(); } catch (e) {}
+    }
   };
 
   return entry;
@@ -717,7 +782,11 @@ const sleep=ms=>new Promise(r=>setTimeout(r,FAST?0:ms*SP*(BACKLOG>2?.15:1)));
 /* ---------- build board ---------- */
 const grid=$('#grid'),yardNm={};grid.style.gridTemplate=`repeat(${N},1fr)/repeat(${N},1fr)`;
 function cell(x,y,cls,col,txt){const d=document.createElement('div');d.className=cls;d.style.gridColumn=x+1;d.style.gridRow=y+1;
-  if(col){d.style.background=`linear-gradient(145deg,${col},${col}bb)`;d.style.boxShadow=`0 0 8px ${col}aa`}
+  if(col){
+    const solid=document.body.classList.contains('theme-arena');
+    d.style.background=solid?col:`linear-gradient(145deg,${col},${col}bb)`;
+    d.style.boxShadow=solid?'none':`0 0 8px ${col}aa`;
+  }
   if(txt)d.textContent=txt;grid.appendChild(d);return d}
 COLORS.forEach(c=>{const [ox,oy]=YOFF[c];
   const y=cell(0,0,'yard',HEX[c]);y.style.gridArea=`${oy+1}/${ox+1}/${oy+1+L}/${ox+1+L}`;y.style.margin=`calc(var(--bs)/${N}*.75)`;
@@ -1391,22 +1460,20 @@ function applyTheme(name){
   document.body.classList.remove('theme-glass','theme-classic','theme-arena','theme-neon');
   if(name !== 'glass') document.body.classList.add('theme-'+name);
   try{localStorage.setItem('ludoTheme', name)}catch(e){}
-  document.querySelectorAll('#themePick button, #themePick2 button').forEach(b=>{
-    b.classList.toggle('on', b.getAttribute('data-theme')===name);
+  document.querySelectorAll('#themePick button, #themePick2 button, #themePick3 button, #themePick4 button').forEach(b=>{
+    b.classList.toggle('on', (b.getAttribute('data-theme')||'')===name);
   });
 }
 (function(){
   let t='glass';
   try{t=localStorage.getItem('ludoTheme')||'glass';if(t==='neon')t='arena'}catch(e){}
   applyTheme(t);
-  document.querySelectorAll('#themePick button, #themePick2 button').forEach(b=>{
+  document.querySelectorAll('#themePick button, #themePick2 button, #themePick3 button, #themePick4 button').forEach(b=>{
     b.onclick=()=>applyTheme(b.getAttribute('data-theme'));
   });
 })();
 
 
-/* ========== VOICE (push-to-talk) ========== */
-let mediaRec=null, recChunks=[], recStream=null, voiceSending=false;
 /* Startup: prefer Resume whenever a session exists. Invite links also try to resume first. */
 (function(){
   const q=(new URLSearchParams(location.search).get('room')||'').toUpperCase();
