@@ -109,65 +109,68 @@ body.theme-arena .b3{background:radial-gradient(circle,#18ffff 0,#18ffff00 70%)}
 body.theme-arena .b4{background:radial-gradient(circle,#536dfe 0,#536dfe00 70%)}
 body.theme-arena .glass{background:rgba(180,220,255,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(120,200,255,.4);box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45);color:#fff}
 body.theme-arena h1{background:linear-gradient(90deg,#00e5ff,#7c4dff,#18ffff,#536dfe);-webkit-background-clip:text;background-clip:text}
-/* ===== Arena INNER board = classic Ludo diagram (path/centre). Yards = atom only. ===== */
-body.theme-arena #grid{gap:0;background:#fff}
+/* ===== Arena INNER board = exact classic diagram (path + centre). Yards = atom. ===== */
+body.theme-arena #grid{gap:0;background:#ffffff}
 body.theme-arena .c{
   background:#ffffff !important;
-  border:1px solid #111 !important;
+  border:1px solid #111111 !important;
   border-radius:0 !important;
   margin:0 !important;
   box-shadow:none !important;
   color:#111;
   font-weight:800;
-  font-size:calc(var(--bs)/28);
+  font-size:calc(var(--bs)/30);
   display:flex;align-items:center;justify-content:center;
-}
-/* START squares on main track — tinted, arrow kept from JS (➤) */
-body.theme-arena .c.col:not(.home-entry):not([style*="grid-area"]){
-  /* start cells still use solid player colour */
 }
 body.theme-arena .c.col{
   color:#fff !important;
-  text-shadow:none !important;
-  border:1px solid #111 !important;
+  text-shadow:0 1px 1px rgba(0,0,0,.35) !important;
+  border:1px solid #111111 !important;
   box-shadow:none !important;
   background-image:none !important;
   filter:none !important;
 }
-/* Home stretch: solid colour blocks + direction arrow overlay (diagram style) */
-body.theme-arena .c.col.home-entry{position:relative}
 body.theme-arena .c.col.home-entry::after{display:none !important}
 body.theme-arena .c.home-arrow{position:relative}
 body.theme-arena .c.home-arrow::before{
   content:attr(data-arrow);
   position:absolute;inset:0;
   display:flex;align-items:center;justify-content:center;
-  font-size:calc(var(--bs)/22);font-weight:900;color:rgba(255,255,255,.95);
-  text-shadow:0 1px 2px #0008;pointer-events:none;
+  font-size:calc(var(--bs)/20);font-weight:900;color:#fff;
+  text-shadow:0 1px 2px #0008;pointer-events:none;line-height:1;
 }
-/* Safe stars */
-body.theme-arena .c:not(.col){color:#555}
-/* Centre END — 4 triangles, colours match our home arms:
-   red=left, green=top, yellow=right, blue=bottom */
+body.theme-arena .c.path-safe{color:#444}
+body.theme-arena .c.path-start{font-size:calc(var(--bs)/26)}
+/* Centre: 4 triangles like destination zoom (END + arrows) */
 body.theme-arena #ctr{
+  position:relative !important;
   border-radius:0 !important;
   border:1px solid #111 !important;
   box-shadow:none !important;
   margin:0 !important;
-  background:conic-gradient(from -45deg,
-    #0B8E36 0deg 90deg,
-    #F6EB14 90deg 180deg,
-    #243C8E 180deg 270deg,
-    #DF1B22 270deg 360deg) !important;
+  background:#ffffff !important;
+  overflow:hidden !important;
+  padding:0 !important;
+}
+body.theme-arena #ctr .tri{
+  position:absolute;width:100%;height:100%;left:0;top:0;pointer-events:none;
+}
+body.theme-arena #ctr .tri span{
+  position:absolute;font-size:calc(var(--bs)/42);font-weight:900;color:#fff;
+  text-shadow:0 1px 2px #0007;letter-spacing:.5px;
+}
+body.theme-arena #ctr .tri i{
+  position:absolute;font-style:normal;font-size:calc(var(--bs)/28);color:#fff;
+  text-shadow:0 1px 2px #0008;font-weight:900;
 }
 /* Play surface like printed board */
 body.theme-arena #board{
-  border:3px solid #222;
-  border-radius:8px;
-  background:#f4f4f4;
+  border:3px solid #1a1a1a;
+  border-radius:6px;
+  background:#ffffff;
   box-shadow:0 8px 28px #0005;
 }
-/* Yards — atom design ONLY (do not change interior) */
+/* Yards — atom only (unchanged interior) */
 body.theme-arena .yard{border-radius:28%;border:2px solid rgba(255,255,255,.55);
   box-shadow:inset 0 0 28px rgba(255,255,255,.22),0 4px 16px rgba(0,0,0,.25),
     inset 0 0 0 3px rgba(255,255,255,.12);
@@ -178,14 +181,7 @@ body.theme-arena .yi{background:transparent!important;box-shadow:none!important;
 body.theme-arena .yard-atom{display:block;position:absolute;inset:6%;z-index:2;pointer-events:none;opacity:.98}
 body.theme-arena .yard-atom svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 body.theme-arena .yard-bevel,body.theme-arena .yard-petal,body.theme-arena .yard-disc,body.theme-arena .yard-pits{display:none!important}
-body.theme-arena #board{border:1px solid rgba(120,200,255,.35);border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);
-  background:rgba(180,220,255,.10);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-body.theme-arena button{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(120,200,255,.4);backdrop-filter:blur(8px)}
-body.theme-arena select,body.theme-arena input{background:rgba(0,0,0,.2);color:#fff;border:1px solid rgba(255,255,255,.3)}
-body.theme-arena .ov{background:rgba(5,15,40,.5);backdrop-filter:blur(6px)}
-body.theme-arena .by,body.theme-arena .row span{color:rgba(255,255,255,.9)}
-body.theme-arena #scene{filter:drop-shadow(0 12px 10px #0009)}
-/* Arena dice: cream die + multi-colour pips (like reference) */
+
 body.theme-arena .f{background:radial-gradient(circle at 28% 22%,#fffef8 0%,#f5f0e6 45%,#e8e0d4 100%);border:3px solid var(--pc)!important;border-radius:18px;box-shadow:inset 0 0 14px #fff,0 0 16px var(--pc),0 0 28px var(--pc),0 8px 18px #0006;transition:border-color .22s,box-shadow .22s}
 body.theme-arena #scene{filter:drop-shadow(0 0 10px var(--pc)) drop-shadow(0 12px 10px #0009)}
 body.theme-arena .f span{background:transparent!important;box-shadow:none!important}
@@ -841,6 +837,34 @@ COLORS.forEach(c=>HOME[c].forEach(([x,y],i)=>{
   if(i===0||i===3)d.classList.add('home-entry');
 }));
 const ct=cell(0,0,'c');ct.id='ctr';ct.style.gridArea=`${L+1}/${L+1}/${L+4}/${L+4}`;
+// Destination centre (diagram zoom): 4 solid triangles + END + arrows
+(function(){
+  const parts=[
+    // clip-path triangles: TL green, TR yellow, BR blue, BL red (matches reference zoom)
+    {cls:'t-tl', col:'#0B8E36', clip:'polygon(0 0, 50% 50%, 0 100%)', end:{l:'8%',t:'42%'}, arr:{l:'18%',t:'46%',ch:'→'}},
+    {cls:'t-tr', col:'#F6EB14', clip:'polygon(0 0, 100% 0, 50% 50%)', end:{l:'42%',t:'10%'}, arr:{l:'46%',t:'20%',ch:'↓'}},
+    {cls:'t-br', col:'#243C8E', clip:'polygon(100% 0, 100% 100%, 50% 50%)', end:{l:'62%',t:'42%'}, arr:{l:'70%',t:'46%',ch:'←'}},
+    {cls:'t-bl', col:'#DF1B22', clip:'polygon(0 100%, 100% 100%, 50% 50%)', end:{l:'42%',t:'72%'}, arr:{l:'46%',t:'78%',ch:'↑'}},
+  ];
+  // Re-map so each triangle colour matches the home-stretch that enters that side in OUR geometry:
+  // left home=red, top home=green, right home=yellow, bottom home=blue
+  const bySide=[
+    {col:HEX.red,    clip:'polygon(0 0, 50% 50%, 0 100%)', end:{l:'6%',t:'44%'}, arr:{l:'16%',t:'46%',ch:'→'}},   // left
+    {col:HEX.green,  clip:'polygon(0 0, 100% 0, 50% 50%)', end:{l:'40%',t:'8%'},  arr:{l:'46%',t:'18%',ch:'↓'}},  // top
+    {col:HEX.yellow, clip:'polygon(100% 0, 100% 100%, 50% 50%)', end:{l:'64%',t:'44%'}, arr:{l:'74%',t:'46%',ch:'←'}}, // right
+    {col:HEX.blue,   clip:'polygon(0 100%, 100% 100%, 50% 50%)', end:{l:'40%',t:'74%'}, arr:{l:'46%',t:'80%',ch:'↑'}}, // bottom
+  ];
+  bySide.forEach(p=>{
+    const d=document.createElement('div');
+    d.className='tri';
+    d.style.cssText=`background:${p.col};clip-path:${p.clip};-webkit-clip-path:${p.clip};`;
+    const s=document.createElement('span');s.textContent='END';
+    s.style.left=p.end.l;s.style.top=p.end.t;
+    const a=document.createElement('i');a.textContent=p.arr.ch;
+    a.style.left=p.arr.l;a.style.top=p.arr.t;
+    d.append(s,a);ct.appendChild(d);
+  });
+})();
 
 /* ---------- dice ---------- */
 const PIPS={1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
