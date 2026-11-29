@@ -70,17 +70,19 @@ body.theme-arena #grid{
 /* Path tiles — slightly larger soft tiles */
 body.theme-arena .c{
   background:linear-gradient(160deg,#f5faff 0%,#d8ecff 100%) !important;
-  border:1px solid #d4af37 !important; /* thin golden outline */
-  border-radius:40% / 32% !important;  /* slightly wider look */
-  margin:0.5px 0 !important;           /* no side shrink — more width */
-  transform:scaleX(1.12);              /* wider step, same length */
+  border:1.5px solid #d4af37 !important; /* thin golden outline — always visible */
+  border-radius:36% / 30% !important;
+  margin:1px !important;                 /* gap so outlines don’t merge */
+  transform:scaleX(1.08);                /* a bit wider, no overlap */
   box-shadow:
-    0 3px 0 rgba(20,40,80,.18),
-    0 5px 10px rgba(0,0,0,.18),
+    0 2px 0 rgba(20,40,80,.15),
+    0 4px 8px rgba(0,0,0,.15),
     inset 0 1px 0 rgba(255,255,255,.9) !important;
   color:#0d47a1;
   font-weight:800;
   font-size:calc(var(--bs)/28);
+  z-index:1;
+  position:relative;
 }
 /* Destination / start — solid player colour (entry path colourful) */
 body.theme-arena .c.col{
@@ -88,13 +90,16 @@ body.theme-arena .c.col{
   background-image:none !important;
   color:#fff !important;
   text-shadow:0 1px 2px rgba(0,0,0,.4) !important;
-  border:1px solid #d4af37 !important; /* thin golden outline */
-  transform:scaleX(1.12);
+  border:1.5px solid #d4af37 !important;
+  margin:1px !important;
+  transform:scaleX(1.08);
   box-shadow:
-    0 4px 0 rgba(0,0,0,.2),
-    0 6px 12px rgba(0,0,0,.25),
+    0 3px 0 rgba(0,0,0,.18),
+    0 5px 10px rgba(0,0,0,.2),
     inset 0 1px 0 rgba(255,255,255,.35) !important;
   filter:none !important;
+  z-index:2;
+  position:relative;
 }
 body.theme-arena .c.col.home-entry::after{display:none !important}
 body.theme-arena .c.home-arrow{position:relative}
@@ -133,16 +138,21 @@ body.theme-arena .yard{
   border-radius:22% !important;
   border:2px solid rgba(255,255,255,.55) !important;
   margin:calc(var(--bs)/15 * 0.55) !important;
-  box-shadow:
-    0 6px 0 rgba(0,0,0,.18),
-    0 12px 22px rgba(0,0,0,.28),
-    inset 0 0 24px rgba(255,255,255,.2),
-    inset 0 0 0 2px rgba(255,255,255,.12);
+  /* coloured glass: keep player hue, frosted translucent look */
   background-image:
-    linear-gradient(145deg,rgba(255,255,255,.32) 0%,transparent 48%),
-    linear-gradient(325deg,rgba(0,0,0,.18) 0%,transparent 48%);
+    linear-gradient(145deg,rgba(255,255,255,.45) 0%,rgba(255,255,255,.08) 42%,transparent 55%),
+    linear-gradient(325deg,rgba(0,0,0,.12) 0%,transparent 50%) !important;
+  background-blend-mode:soft-light,normal;
+  backdrop-filter:blur(10px) saturate(1.35);
+  -webkit-backdrop-filter:blur(10px) saturate(1.35);
+  box-shadow:
+    0 6px 0 rgba(0,0,0,.15),
+    0 12px 22px rgba(0,0,0,.25),
+    inset 0 0 28px rgba(255,255,255,.28),
+    inset 0 0 0 2px rgba(255,255,255,.2);
   box-sizing:border-box !important;
 }
+/* yard base colour from inline HEX stays — glass overlays above */
 body.theme-arena .yi{
   background:transparent!important;box-shadow:none!important;border:none!important;
   margin:calc(var(--bs)/15 * 0.15) !important;
@@ -748,8 +758,6 @@ async function toggleVoice() {
   btn.addEventListener('touchstart', e => { e.preventDefault(); start(e); }, {passive: false});
   btn.addEventListener('touchend', e => { e.preventDefault(); end(e); });
 })();
-function playVoice(){ /* legacy short clips unused in live mode */ }
-
 
 /* ---------- geometry (L=6 -> standard 15x15 board, 52-step track) ---------- */
 const L=6,N=2*L+3,M=L+1,Q=2*L+1,R=4*Q,LAST=R-2,HB=1000,FIN_P=HB+L-1;
@@ -1325,7 +1333,7 @@ function handle(d){
   else if(d.t==='start'){gameLive=true;appliedN=d.n||0;selfMoves=selfRolls=0;predicted.length=0;outAt=0;WINN=d.win||4;players=d.players;mode={red:'off',green:'off',yellow:'off',blue:'off'};players.forEach(c=>mode[c]='human');started=true;
     MQ.length=0;$('#online').classList.add('hide');$('#setup').classList.add('hide');$('#win').classList.add('hide');newGame()}
   else if(d.t==='resync'){if(!FAST&&synced&&(d.hard||Date.now()-lastResync>8000)){if(d.hard)hardRejoin();else resyncNow('requested by '+pn(d.c))}}   /* someone pressed Sync (ignored while replaying, and by the phone that pressed it) */
-  else if(d.t==='voice'){playVoice(d.name||pn(d.c),d.data,d.mime,d.c)}
+  /* live WebRTC voice only — clip messages removed */
   else if(d.t==='rtc'){handleRtc(d)}
   else if(d.t==='roll'||d.t==='move'||d.t==='skip'||d.t==='finish'||d.t==='left'){MQ.push(d);if(!qrun)runQ()}}
 function renderPick(){const b=$('#pick');b.innerHTML='';['red','green','blue','yellow'].forEach(c=>{const x=document.createElement('button');
