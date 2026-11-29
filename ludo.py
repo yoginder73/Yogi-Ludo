@@ -118,9 +118,9 @@ body.theme-arena #grid{
 body.theme-arena .c{
   background:linear-gradient(160deg,#f5faff 0%,#d8ecff 100%) !important;
   border:1.5px solid #d4af37 !important;
-  border-radius:42% / 28% !important;
-  margin:0.5px 0 !important;
-  transform:scaleX(1.28);                /* maximum practical width */
+  border-radius:30% !important;
+  margin:1px !important;
+  transform:none;
   transform-origin:center center;
   box-shadow:
     0 2px 0 rgba(20,40,80,.15),
@@ -132,16 +132,15 @@ body.theme-arena .c{
   z-index:1;
   position:relative;
 }
-/* Destination / start — solid player colour (entry path colourful) */
+body.theme-arena .c.step-v{transform:scaleX(1.18);border-radius:40% / 28% !important}
+body.theme-arena .c.step-h{transform:scaleY(1.18);border-radius:28% / 40% !important}
 body.theme-arena .c.col{
   background:var(--cell, currentColor) !important;
   background-image:none !important;
   color:#fff !important;
   text-shadow:0 1px 2px rgba(0,0,0,.4) !important;
   border:1.5px solid #d4af37 !important;
-  margin:0.5px 0 !important;
-  transform:scaleX(1.28);
-  transform-origin:center center;
+  margin:1px !important;
   box-shadow:
     0 3px 0 rgba(0,0,0,.18),
     0 5px 10px rgba(0,0,0,.2),
@@ -150,6 +149,8 @@ body.theme-arena .c.col{
   z-index:2;
   position:relative;
 }
+body.theme-arena .c.col.step-v{transform:scaleX(1.18);border-radius:40% / 28% !important}
+body.theme-arena .c.col.step-h{transform:scaleY(1.18);border-radius:28% / 40% !important}
 body.theme-arena .c.col.home-entry::after{display:none !important}
 body.theme-arena .c.home-arrow{position:relative}
 body.theme-arena .c.home-arrow::before{
@@ -187,20 +188,20 @@ body.theme-arena .yard{
   border-radius:22% !important;
   border:2px solid rgba(255,255,255,.65) !important;
   margin:calc(var(--bs)/15 * 0.55) !important;
-  /* true coloured glass: translucent player hue + frost */
-  background: color-mix(in srgb, var(--cell, #888) 58%, rgba(255,255,255,.35)) !important;
+  /* same colour as that player destination path */
+  background: var(--cell, #888) !important;
   background-image:
-    linear-gradient(145deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.12) 40%,transparent 58%),
-    linear-gradient(335deg,rgba(0,0,0,.1) 0%,transparent 45%) !important;
+    linear-gradient(145deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,.15) 38%,transparent 55%),
+    linear-gradient(335deg,rgba(0,0,0,.12) 0%,transparent 48%) !important;
   background-blend-mode:soft-light,normal;
-  backdrop-filter:blur(14px) saturate(1.5);
-  -webkit-backdrop-filter:blur(14px) saturate(1.5);
+  backdrop-filter:blur(12px) saturate(1.4);
+  -webkit-backdrop-filter:blur(12px) saturate(1.4);
   box-shadow:
     0 6px 0 rgba(0,0,0,.12),
     0 14px 28px rgba(0,0,0,.22),
-    inset 0 1px 0 rgba(255,255,255,.65),
-    inset 0 -8px 20px rgba(0,0,0,.08),
-    inset 0 0 0 2px rgba(255,255,255,.25);
+    inset 0 1px 0 rgba(255,255,255,.6),
+    inset 0 -8px 18px rgba(0,0,0,.1),
+    inset 0 0 0 2px rgba(255,255,255,.22);
   box-sizing:border-box !important;
 }
 body.theme-arena .yi{
@@ -856,14 +857,18 @@ COLORS.forEach(c=>{const [ox,oy]=YOFF[c];
 PATH.forEach(([x,y],i)=>{
   const hc=COLORS.find(c=>START[c]===i);
   const isSafe=SAFE.has(i);
-  const d=cell(x,y,'c'+(hc?' col path-start':(isSafe?' path-safe':'')),hc?HEX[hc]:null, hc?'➤':(isSafe?'★':''));
+  // vertical arm if in middle columns band, horizontal if in middle rows band
+  const orient = (x>=L && x<=L+2) ? ' step-v' : (y>=L && y<=L+2) ? ' step-h' : '';
+  const d=cell(x,y,'c'+(hc?' col path-start':(isSafe?' path-safe':''))+orient,hc?HEX[hc]:null, hc?'➤':(isSafe?'★':''));
   if(hc) d.title='START';
   if(isSafe && !hc) d.title='STOP';
 });
 const HOME_ARROW={red:'→',green:'↓',yellow:'←',blue:'↑'};
+const HOME_ORIENT={red:'step-h',green:'step-v',yellow:'step-h',blue:'step-v'};
 COLORS.forEach(c=>HOME[c].forEach(([x,y],i)=>{
-  const d=cell(x,y,'c col home-arrow',HEX[c]);
+  const d=cell(x,y,'c col home-arrow '+(HOME_ORIENT[c]||''),HEX[c]);
   d.setAttribute('data-arrow', HOME_ARROW[c]||'');
+  d.style.setProperty('--cell', HEX[c]);
   if(i===0||i===3)d.classList.add('home-entry');
 }));
 const ct=cell(0,0,'c');ct.id='ctr';ct.style.gridArea=`${L+1}/${L+1}/${L+4}/${L+4}`;
