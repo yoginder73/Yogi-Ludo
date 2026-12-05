@@ -83,9 +83,17 @@ HOME-LANE RULE: a token enters its home lane once its player has cut at least on
  skips the lane the first time it passes and goes round the board once more; on the next round it can enter. (No automatic walking home.)
 THREE SIXES in a row: turn lost, tokens go back, and a big thumbs-down 👎 falls on the player's start square.
 
-GAME FROZE, or ONE PLAYER CANNOT ROLL THE DICE? Three levels of repair, from light to strong:
- 1. The game heals itself: it detects lost messages, dead connections, phones waking up, phones that disagree, and re-syncs (no action needed).
- 2. Press 🔄 Sync (top-left): every phone rebuilds the game from the server's log and resumes at the same point.
- 3. Still stuck? Press 🔄 Sync AGAIN within a minute: every phone fully reloads and rejoins its own seat, then resumes at the same point.
-    A single phone can also do this alone: tap the dice 3 times in a row (re-sync), and again (full reload).
- A phone that does not come back within 12 s after a re-sync reloads itself automatically.
+GAME FROZE, or ONE PLAYER CANNOT ROLL THE DICE?  (no more "sync")
+ The SERVER now holds the game rules and the real position of every goti. It checks every roll and move, so a phone can
+ never put the game into a wrong position; phones only draw what the server says (and keep a copy to animate).
+ - A phone that reconnects, reloads, wakes from sleep or joins late is simply shown the real position at once.
+ - Every phone compares its picture with the server's whenever it is idle. If they ever differ, it asks for the real
+   position and redraws it (about a second) - no replay, nobody else is disturbed.
+ - A tap that arrives at the wrong moment (not your turn, too late) is refused and that phone is shown the real position.
+ - After a server restart the saved game is rebuilt from its log in an instant.
+ - 🔄 Sync (top-left) asks for the real position right now. Press it AGAIN within a minute to reload this phone only.
+
+15-SECOND TURN TIMER (online)
+ A player who does not roll the dice within 15 seconds is skipped; the countdown "⏱ 15s" shows under the dice.
+ The timer never skips anyone while a problem is being corrected: it waits during any redraw/reconnect and starts again
+ from 15 afterwards (the server also refuses a skip within 10 s of a repair, or if any move happened meanwhile).
