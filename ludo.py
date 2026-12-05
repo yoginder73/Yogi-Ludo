@@ -414,6 +414,11 @@ input::placeholder{color:#ffffffaa}
 @keyframes rice{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx,8px),20px);opacity:0}}
 #tools{position:fixed;top:8px;right:8px;z-index:6;display:flex;gap:6px}
 #tools button{padding:5px 10px;font-size:12px;background:rgba(255,255,255,.18)}
+.thali{position:fixed;width:0;height:0;pointer-events:none;z-index:45}
+.thali .ring{position:absolute;border-radius:50%;border:2px dashed rgba(255,214,102,.7);box-shadow:0 0 12px rgba(255,190,70,.45)}
+.thali .pl{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;
+  background:radial-gradient(circle at 35% 30%,#fff3c4,#f6c453 45%,#b9791b 100%);border:2px solid #8a5a12;box-shadow:0 0 14px 4px rgba(255,200,80,.8),inset 0 0 6px rgba(120,60,0,.6)}
+.thali .pl i{position:absolute;font-style:normal;font-size:9px}
 #tmr{font-size:12px;text-align:center;opacity:.85;margin-top:2px}
 #tmr.low{color:#ff8a8a;font-weight:700;opacity:1}
 #net{position:fixed;bottom:8px;left:8px;right:auto;font-size:11px;z-index:6;padding:2px 9px;border-radius:10px;background:rgba(0,0,0,.4)}
@@ -1010,6 +1015,7 @@ function sfxSorry(){boost=2.2;const t=now();
   const say='Ooops... Sorryyy!';
   if(window.AndroidTTS){try{if(AndroidTTS.speakEx)AndroidTTS.speakEx(say,1.7,.85);else AndroidTTS.speak(say)}catch(e){}}
   else if(window.speechSynthesis){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(say);u.rate=.85;u.pitch=1.8;u.volume=1;speechSynthesis.speak(u)}catch(e){}}}
+function sfxBell(){const t=now();[0,.55,1.1].forEach(d=>{tone('sine',1568,1560,t+d,1.1,.14,5000);tone('sine',2352,2340,t+d,.8,.06,5000)})}   /* temple bell for the pooja thali */
 function sfxWin(){const t=now();[523,659,784,1047,1319].forEach((f,i)=>tone('triangle',f,f*1.01,t+i*.14,.5,.3,2000))}
 /* --- Punjabi dhol (kill) --- */
 function dholHit(t,k){if(k==='d'){tone('sine',160,52,t,.3,.7,320);noise(t,.07,.4,1300)}else if(k==='t'){noise(t,.05,.38,4800);tone('triangle',950,520,t,.07,.22,2600)}}
@@ -1179,6 +1185,19 @@ $('#snd').onpointerdown=e=>{e.preventDefault();muted=!muted;$('#snd').textConten
 function toast(txt){if(FAST)return;const t=$('#toast');t.textContent=txt;t.classList.remove('show');void t.offsetWidth;t.classList.add('show')}
 function flash(col){if(FAST)return;const d=document.createElement('div');Object.assign(d.style,{position:'fixed',inset:0,zIndex:25,pointerEvents:'none',background:`radial-gradient(circle,${col}99,transparent 70%)`});
   document.body.appendChild(d);d.animate([{opacity:0},{opacity:1},{opacity:0}],{duration:700}).onfinish=()=>d.remove()}
+/* ---- POOJA THALI: a golden plate with a diya and flowers circles the goti that has just reached home ---- */
+function poojaThali(el){
+  if(FAST||!el)return;
+  const lite=document.body.classList.contains('lite'),r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const cell=(($('#board').getBoundingClientRect().width)||300)/N,rad=Math.max(26,cell*1.2),loops=lite?1:3,dur=lite?1700:3800;
+  const box=document.createElement('div');box.className='thali';box.style.left=cx+'px';box.style.top=cy+'px';
+  const ring=document.createElement('div');ring.className='ring';ring.style.cssText=`left:${-rad}px;top:${-rad}px;width:${rad*2}px;height:${rad*2}px`;
+  const pl=document.createElement('div');pl.className='pl';pl.style.left=rad+'px';pl.style.top='0px';
+  pl.innerHTML='🪔<i style="left:1px;top:0">🌼</i><i style="right:1px;top:0">🌼</i><i style="left:11px;bottom:-2px">🌺</i>';
+  box.append(ring,pl);document.body.appendChild(box);
+  box.animate([{transform:'rotate(0deg)'},{transform:`rotate(${360*loops}deg)`}],{duration:dur,easing:'linear'});     /* the thali goes round and round the goti */
+  pl.animate([{transform:'rotate(0deg)'},{transform:`rotate(${-360*loops}deg)`}],{duration:dur,easing:'linear'});     /* ...and stays upright */
+  box.animate([{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.84},{opacity:0}],{duration:dur}).onfinish=()=>box.remove()}
 function burst(el,n=36,cols=Object.values(HEX)){if(FAST)return;n=Math.min(n,28);const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
   for(let i=0;i<n;i++){const p=document.createElement('div');
     Object.assign(p.style,{position:'fixed',left:cx+'px',top:cy+'px',width:'10px',height:'10px',borderRadius:'50%',background:cols[i%cols.length],zIndex:40,pointerEvents:'none'});
@@ -1286,7 +1305,7 @@ function crackers(ms){const cv=document.createElement('canvas'),lite=document.bo
   requestAnimationFrame(frame)}
 function celebrate(){try{crackers(CLIP_MS-1200)}catch(e){}playClip('win')}
 function yardNames(){COLORS.forEach(c=>{const e=yardNm[c];if(!e)return;const on=players.includes(c),k=finished.indexOf(c),n=on?[...pn(c)].slice(0,3).join('').toUpperCase():'';   /* player name (diagonal, embossed) in own start box + finishing place */
-  e.a.textContent=n;e.a.setAttribute('data-t',n);e.b.textContent=on&&k>=0?PLACE[k]:'';e.box.style.opacity=on&&leftSet.has(c)?.5:1})}
+  e.a.textContent=n;e.a.setAttribute('data-t',n);e.b.textContent=on&&k>=0?PLACE[k]:(on&&autoSeats.has(c)?'🤖':'');e.box.style.opacity=on&&leftSet.has(c)?.5:1})}
 const lockTxt=c=>killed[c]?'⚔️ home open':'🔒 no cut yet: home on the next round';
 function say(t){const c=players[cur];$('#st').innerHTML=`<div><b style="background:${HEX[c]}">${pn(c)}</b> ${t}<br><small>${lockTxt(c)}</small></div>`}
 function shade(h,f){const n=parseInt(h.slice(1),16);return '#'+[16,8,0].map(k=>Math.round(((n>>k)&255)*f).toString(16).padStart(2,'0')).join('')}
@@ -1304,6 +1323,7 @@ function resumeMove(){const c=players[cur],mv=movable(c);if(!mv.length){nextTurn
   if(ONLINE&&mine&&auto)setTimeout(()=>{if(phase==='move'&&players[cur]===c)sendMove(mv[0])},450*SP)}
 let nextRoll=0,selfRolls=0;const predicted=[];   /* nextRoll: the server told me my next number in advance */
 function tapDice(){
+  if(ONLINE&&autoMe){toast('🤖 The computer is playing for you');return}
   if(ONLINE){if(ready()&&phase==='roll'&&!busy&&players[cur]===me.color&&!sentRoll){sentRoll=true;
     if(nextRoll>=1&&nextRoll<=6){const v=nextRoll;nextRoll=0;selfRolls++;predicted.push(v);outAt=outAt||Date.now();setTimeout(()=>{sentRoll=false},6000);post({t:'roll'});rollDice(v)}   /* dice starts at once; the server's echo only confirms it */
     else{startSpin();setTimeout(()=>{sentRoll=false;if(spinning)stopSpin()},6000);post({t:'roll'})}}
@@ -1370,7 +1390,7 @@ async function doMove(c,i){if(busy||phase!=='move')return;const list=stepsList(c
     await hammerHit(c,i,v,()=>{sfxKill();showToon('toonL',2900);flash('#ffb000');toast('🥁 Chal haat!')},()=>{v.forEach(([o,j])=>T[o][j]=-1);killed[c]=true;place()},trail);
     if(g!==gen)return;
     burst(tokEl[c][i],50,[HEX[c],'#fff','#ffd23f']);extra=true;await sleep(600);if(g!==gen)return}
-  if(np===FIN_P){sfxShehnai();showToon('toonR',3500);toast('🏠 Griha Pravesh!');burst(tokEl[c][i],40);extra=true;await sleep(400);if(g!==gen)return}
+  if(np===FIN_P){sfxShehnai();poojaThali(tokEl[c][i]);sfxBell();showToon('toonR',3500);toast('🏠 Griha Pravesh!');burst(tokEl[c][i],40);extra=true;await sleep(400);if(g!==gen)return}
   if(T[c].filter(x=>x===FIN_P).length>=WINN&&!finished.includes(c)){finished.push(c);yardNames();if(finished.length===1&&!FAST)celebrate();   /* first finisher only: clip + fireworks. ranked 1st, 2nd... game goes on until one player is left */
     if(players.filter(q=>!isOut(q)).length<=1){endGame(c);return}
     toast('🏅 '+pn(c)+' finished #'+finished.length);burst(tokEl[c][i],50);await sleep(900);if(g!==gen)return;nextTurn();return}
@@ -1387,7 +1407,7 @@ function endGame(w0){phase='over';busy=true;gen++;gameLive=false;clearLocal();tr
     const rr=document.createElement('span');rr.textContent=r.h+' home';d.append(l,rr);box.appendChild(d)});
   $('#win').classList.remove('hide');for(let k=0;k<5;k++)setTimeout(()=>burst($('#wt'),50),k*300)}
 $('#quit').onclick=()=>{if(!confirm(ONLINE?'Quit this game? You leave your seat and the others carry on.':'Quit this game and go back to the menu?'))return;
-  recQuit();
+  iQuit=true;recQuit();
   if(ONLINE){const x={room:me.room,id:me.id};leaveOnline(true);api('/api/leave',x)}else clearLocal();
   gen++;phase='idle';busy=true;['#fin','#quit','#sync','#skip','#win'].forEach(q=>$(q).classList.add('hide'));
   Object.values(tokEl).flat().forEach(e=>e.remove());clearDholBoys();$('#st').textContent='';
@@ -1409,16 +1429,16 @@ async function postHTTP(msg,tries=3){for(let i=0;i<tries;i++){
     try{const r=await fetch(BASE+'/api/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:me.room,id:me.id,msg})});if(r.ok)return}catch(e){}
     await rs(500*(i+1))}
   toast('⚠ Connection problem - resyncing');if(msg.t==='move'||(msg.t==='roll'&&selfRolls>0))resyncNow('send failed')}
-function sendMove(i){if(sentMove||!ready()||phase!=='move'||players[cur]!==me.color||!stepsList(me.color,T[me.color][i],roll))return;sentMove=true;setTimeout(()=>sentMove=false,6000);selfMoves++;outAt=outAt||Date.now();post({t:'move',i});doMove(me.color,i)}   // moves instantly on your screen
+function sendMove(i){if(autoMe)return;if(sentMove||!ready()||phase!=='move'||players[cur]!==me.color||!stepsList(me.color,T[me.color][i],roll))return;sentMove=true;setTimeout(()=>sentMove=false,6000);selfMoves++;outAt=outAt||Date.now();post({t:'move',i});doMove(me.color,i)}   // moves instantly on your screen
 const onErr=t=>{$('#onErr').textContent=t||''};
 const inviteUrl=()=>(location.protocol==='file:'?(BASE||location.origin)+'/':location.origin+location.pathname.replace(/index\.html$/,''))+`?room=${me.room}`;
 function enter(res){if(res.error){onErr(res.error);return}
   nextRoll=0;selfRolls=0;predicted.length=0;outAt=0;
-  ONLINE=true;me={id:res.id,color:res.color,room:res.room,host:false,name:($('#pname').value||'').trim()||'Player'};lastN=0;started=false;names={};showVoiceBtn(true);
+  iQuit=false;ONLINE=true;me={id:res.id,color:res.color,room:res.room,host:false,name:($('#pname').value||'').trim()||'Player'};lastN=0;started=false;names={};showVoiceBtn(true);
   try{localStorage.setItem('ludoSess',JSON.stringify({room:me.room,id:me.id,name:$('#pname').value.trim()}))}catch(e){}
   $('#onJoin').classList.add('hide');$('#onLobby').classList.remove('hide');$('#rc').textContent=me.room;connect()}
 function connect(){pollGen++;synced=false;FAST=true;openWS(pollGen);pingLoop(pollGen)}
-let wsFails=0,useSnap=true;   /* useSnap: start from the server's checkpoint (a few messages) instead of replaying the whole game */
+let wsFails=0,useSnap=true,iQuit=false,autoSeats=new Set(),autoMe=false;   /* autoSeats: seats the computer plays (3 timeouts in a row) */   /* useSnap: start from the server's checkpoint (a few messages) instead of replaying the whole game */
 const snapQ=()=>(useSnap&&lastN===0)?1:0;
 function openWS(g){let opened=false,w;
   try{w=new WebSocket(`${(BASE||location.origin).replace(/^http/,'ws')}/ws?room=${me.room}&id=${me.id}&after=${lastN}&snap=${snapQ()}`)}catch(e){ws=null;startPoll(g);return}
@@ -1460,18 +1480,19 @@ function handle(d){
   else if(d.t==='presence'){onlineOn=d.on;renderSeats();updSkip()}
   else if(d.t==='synced'){synced=true;if(!qrun&&!MQ.length)FAST=false}
   else if(d.t==='closed'){leaveOnline(true);onErr('The host closed this room.');$('#win').classList.add('hide');$('#online').classList.remove('hide');$('#onJoin').classList.remove('hide');$('#onLobby').classList.add('hide')}
-  else if(d.t==='start'){gameLive=true;appliedN=d.n||0;selfMoves=selfRolls=0;predicted.length=0;outAt=0;WINN=d.win||4;players=d.players;mode={red:'off',green:'off',yellow:'off',blue:'off'};players.forEach(c=>mode[c]='human');started=true;
+  else if(d.t==='auto'){autoSeats.add(d.c);yardNames();if(d.c===me.color){autoMe=true;toast('🤖 3 misses in a row – the computer plays for you now')}else toast('🤖 Computer plays for '+pn(d.c)+' now')}
+  else if(d.t==='start'){autoSeats.clear();autoMe=false;gameLive=true;appliedN=d.n||0;selfMoves=selfRolls=0;predicted.length=0;outAt=0;WINN=d.win||4;players=d.players;mode={red:'off',green:'off',yellow:'off',blue:'off'};players.forEach(c=>mode[c]='human');started=true;
     MQ.length=0;$('#online').classList.add('hide');$('#setup').classList.add('hide');$('#win').classList.add('hide');newGame()}
   else if(d.t==='snap'){   /* THE REAL POSITION from the server: just draw it. Nothing to replay, nothing to sync. */
     try{if(d.lobby)handle(d.lobby);
       qgen++;qrun=false;MQ.length=0;gen++;if(spinning)stopSpin();clearDholBoys();   /* whatever this phone was doing is dropped */
-      gameLive=true;appliedN=lastN=d.at;selfMoves=selfRolls=0;predicted.length=0;outAt=0;sentRoll=sentMove=false;nextRoll=0;WINN=d.win||4;players=d.players;mode={red:'off',green:'off',yellow:'off',blue:'off'};players.forEach(c=>mode[c]='human');started=true;srvK=d.k||'';badSince=0;
+      gameLive=true;appliedN=lastN=d.at;selfMoves=selfRolls=0;predicted.length=0;outAt=0;sentRoll=sentMove=false;nextRoll=0;WINN=d.win||4;players=d.players;mode={red:'off',green:'off',yellow:'off',blue:'off'};players.forEach(c=>mode[c]='human');started=true;srvK=d.k||'';badSince=0;autoSeats=new Set(d.auto||[]);autoMe=autoSeats.has(me.color);
       $('#online').classList.add('hide');$('#setup').classList.add('hide');$('#win').classList.add('hide');newGame(d.s);
       if(d.s.ph==='m'){roll=d.s.roll;resumeMove()}else if(d.s.ph==='o'){endGame(d.s.w||undefined)}
       synced=true;if(!qrun&&!MQ.length)FAST=false}
     catch(e){console.error('bad position',e);resyncNow('bad position')}}
   else if(d.t==='rtc'){handleRtc(d)}
-  else if(d.t==='roll'||d.t==='move'||d.t==='skip'||d.t==='finish'||d.t==='left'){MQ.push(d);if(!qrun)runQ()}}
+  else if(d.t==='roll'||d.t==='move'||d.t==='skip'||d.t==='finish'||d.t==='left'||d.t==='back'){MQ.push(d);if(!qrun)runQ()}}
 function renderPick(){const b=$('#pick');b.innerHTML='';['red','green','blue','yellow'].forEach(c=>{const x=document.createElement('button');
   const taken=!!lobbySeats[c]&&c!==me.color;x.style.cssText=`background:${HEX[c]};border:3px solid ${c===me.color?'#fff':'transparent'};border-radius:14px;opacity:${taken?.25:1}`;
   x.textContent=c===me.color?'YOU':(taken?'•':'');x.disabled=taken;x.onclick=()=>pickSeat(c);b.appendChild(x)})}
@@ -1503,7 +1524,7 @@ async function applyMsg(m,my){   /* my = which queue worker called us; after a S
     if(m.c===me.color&&selfRolls>0){selfRolls--;sentRoll=false;if(!selfRolls&&!selfMoves)outAt=0;if(predicted.shift()!==m.v)post({t:'need'});return}   /* my own roll, already shown */
     if(!await until(SETTLED,40000)){if(!stale())resyncNow('queue stuck');return}
     if(stale()||phase!=='roll'||m.c!==players[cur])return;
-    sentRoll=false;await rollDice(m.v)}
+    sentRoll=false;if(m.auto)toast(m.af?'⏱ '+pn(m.c)+': time up – rolled for them ('+m.af+'/3)':'🤖 '+pn(m.c));await rollDice(m.v)}
   else if(m.t==='move'){
     if(m.c===me.color&&selfMoves>0){selfMoves--;sentMove=false;if(!selfRolls&&!selfMoves)outAt=0;return}
     if(!await until(SETTLED,40000)){if(!stale())resyncNow('queue stuck');return}
@@ -1512,6 +1533,7 @@ async function applyMsg(m,my){   /* my = which queue worker called us; after a S
   else if(m.t==='skip'){
     if(m.auto&&m.c===me.color&&(selfRolls>0||phase==='rolling'||phase==='move')){post({t:'need'});return}   /* my tap lost the race with the 15 s timer: repair at once */
     if(await until(()=>phase==='roll'&&!busy,40000)){if(!stale()&&(!m.c||players[cur]===m.c))nextTurn()}else if(!stale())resyncNow('queue stuck')}
+  else if(m.t==='back'){leftSet.delete(m.c);yardNames()}
   else if(m.t==='left'){leftSet.add(m.c);yardNames();const alive=players.filter(c=>!isOut(c));
     if(alive.length<=1){await until(()=>phase==='roll'||phase==='move'||phase==='over'||phase==='skip',30000);if(!stale()&&phase!=='over')endGame(alive[0])}
     else if(players[cur]===m.c){await until(()=>phase==='roll'||phase==='move'||phase==='over',30000);
@@ -1519,8 +1541,12 @@ async function applyMsg(m,my){   /* my = which queue worker called us; after a S
   else if(m.t==='finish'){await until(()=>phase==='roll'||phase==='move'||phase==='over',30000);if(!stale()&&phase!=='over')endGame()}}
 
 /* ---- self-healing: rebuild this phone from the server's log. Every phone replays the same log, so all end up identical ---- */
-function resyncNow(why,full){   /* full=true: replay the whole log (only when the checkpoint did not work) */
-  if(!ONLINE||!gameLive)return;useSnap=!full;
+const rsTimes=[];
+function resyncNow(why,full,force){   /* full=true: second attempt; force=true: the player pressed Sync himself */
+  if(!ONLINE||!gameLive||iQuit)return;
+  const nw=Date.now();while(rsTimes.length&&nw-rsTimes[0]>60000)rsTimes.shift();
+  if(!force&&rsTimes.length>=3){lastResync=nw;toast('⚠ Connection problem – tap 🔄 Sync');return}   /* LOOP BREAKER: at most 3 automatic repairs a minute, never an endless "Syncing…" */
+  rsTimes.push(nw);useSnap=!full;
   lastResync=Date.now();lastProg=Date.now();console.log('resync:',why);toast('🔄 Syncing…');
   qgen++;qrun=false;MQ.length=0;gen++;                       /* the old queue worker and any animation in flight stop */
   selfMoves=selfRolls=0;predicted.length=0;nextRoll=0;sentRoll=sentMove=false;outAt=0;if(spinning)stopSpin();
@@ -1531,7 +1557,7 @@ function resyncNow(why,full){   /* full=true: replay the whole log (only when th
   const t0=lastResync;setTimeout(()=>{if(ONLINE&&gameLive&&lastResync===t0&&!(started&&synced&&!FAST)){if(useSnap)resyncNow(why+' (retry)',true);else hardRejoin()}},full?12000:4000)}   /* still not back after 12 s: full reload */
 /* last resort: reload the page and re-enter the same seat. Fresh start for the browser (queue, timers, connection); the server replays the game */
 function hardRejoin(){
-  if(!ONLINE||!me.room)return;
+  if(!ONLINE||!me.room||iQuit)return;
   let last=0;try{last=+sessionStorage.getItem('hardAt')||0}catch(e){}
   if(Date.now()-last<20000)return;                           /* never reload in a loop */
   try{sessionStorage.setItem('hardAt',String(Date.now()));sessionStorage.setItem('autoResume','1')}catch(e){}
@@ -1548,7 +1574,7 @@ function stuckTap(){const now=Date.now();blockedTaps=blockedTaps.filter(t=>now-t
 function localKey(){const ph=phase==='over'?'o':phase==='move'?'m'+roll:'r';
   return players.map(c=>T[c].join(',')).join('|')+';'+cur+';'+players.map(c=>killed[c]?1:0).join('')+';'+[...leftSet].sort().join(',')+';'+finished.join(',')+';'+sixCount+';'+ph}
 function verify(){
-  if(!ONLINE||!started||!gameLive||!srvK||qrun||MQ.length||!ready()||selfRolls||selfMoves||sentRoll||sentMove)return;
+  if(!ONLINE||iQuit||!started||!gameLive||!srvK||qrun||MQ.length||!ready()||selfRolls||selfMoves||sentRoll||sentMove)return;
   if(!((phase==='roll'&&!busy)||phase==='move'||phase==='over'))return;
   if(localKey()===srvK){badSince=0;return}
   const now=Date.now();if(!badSince)badSince=now;
@@ -1558,18 +1584,18 @@ setInterval(verify,400);
 $('#sync').onclick=()=>{if(!ONLINE||!gameLive||phase==='over')return;
   const again=Date.now()-lastSyncPress<60000;lastSyncPress=Date.now();
   if(again){if(!confirm('Still stuck? Reload the game on THIS phone? You rejoin your own seat at the same point.'))return;hardRejoin();return}
-  post({t:'resync'});toast('🔄 Syncing…');setTimeout(()=>{if(Date.now()-lastSyncPress>=2500&&!(started&&synced&&!FAST))resyncNow('button')},2600)};   /* no confirm, no waiting: this phone restarts from the checkpoint at once; phones that differ are repaired by the server */
+  post({t:'resync'});toast('🔄 Syncing…');setTimeout(()=>{if(!iQuit&&Date.now()-lastSyncPress>=2500&&!(started&&synced&&!FAST))resyncNow('button',false,true)},2600)};   /* no confirm, no waiting: this phone restarts from the checkpoint at once; phones that differ are repaired by the server */
 /* ---- TURN TIMER: nobody rolls within 15 s -> the turn passes on. The timer waits while ANY repair / reconnect is going on (fix the problem first) ---- */
-const TMO=15;let tmrKey='',tmrT0=0,tmrSent=0;
+let TMO=15;let tmrKey='',tmrT0=0,tmrSent=0;
 setInterval(()=>{const el=$('#tmr');
-  if(!ONLINE||!started||!gameLive||phase!=='roll'||busy){tmrKey='';el.classList.add('hide');return}
+  if(!ONLINE||!started||!gameLive||(phase!=='roll'&&phase!=='move')||busy||autoSeats.has(players[cur])){tmrKey='';el.classList.add('hide');return}
   const key=lastN+':'+cur;if(key!==tmrKey){tmrKey=key;tmrT0=Date.now();tmrSent=0}
   if(!ready()||document.hidden||sentRoll||Date.now()-lastResync<4000||(outAt&&Date.now()-outAt<6000)){tmrT0=Date.now();el.classList.add('hide');return}   /* repair in progress: the clock waits and starts again from 15 */
   const left=Math.max(0,TMO-Math.floor((Date.now()-tmrT0)/1000));
   el.textContent='⏱ '+left+'s';el.classList.toggle('low',left<=5);el.classList.remove('hide');
-  if(left===0&&Date.now()-tmrSent>5000){tmrSent=Date.now();post({t:'tmo',n:lastN,c:players[cur]})}},500);   /* the server double-checks that the game really is healthy and quiet */
+  if(left===0&&phase==='roll'&&Date.now()-tmrSent>5000){tmrSent=Date.now();post({t:'tmo',n:lastN,c:players[cur]})}},500);   /* time up: the SERVER rolls and moves for the player */   /* the server double-checks that the game really is healthy and quiet */
 setInterval(()=>{   /* watchdog: if the game is stuck, heal it without anyone pressing anything */
-  if(!ONLINE||!gameLive||phase==='over'||document.hidden)return;
+  if(!ONLINE||iQuit||!gameLive||phase==='over'||document.hidden)return;
   if(ready())lastReady=Date.now();
   if(Date.now()-lastResync<10000)return;
   const idle=Date.now()-lastProg;
@@ -1774,7 +1800,10 @@ OPPOSITE = {"red": "yellow", "yellow": "red", "green": "blue", "blue": "green"}
 CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 ROOM_TTL = 6 * 3600                 # a started game with nobody connected is dropped after 6 hours
 LOBBY_TTL = 30 * 60                 # a room nobody started is dropped after 30 minutes
-TURN_SECS = 15                    # a player who does not roll within this many seconds is skipped
+TURN_SECS = int(os.environ.get("LUDO_TURN_SECS", "15"))   # a player who does not roll within this many seconds is rolled for
+AFK_LIMIT = 3                     # this many timeouts IN A ROW: the computer plays that seat until the game ends
+AUTO_MOVE_DELAY = 1.4             # after an automatic roll, wait for the dice animation, then move
+AUTO_PLAY_DELAY = 1.2             # pace of the computer when it plays a seat
 REPAIR_GRACE = 10                 # ...but never within this many seconds of a repair / reconnect (fix the problem first)
 ACTIVE_WINDOW = 15 * 60             # a room counts as "running" if someone is connected or it moved in the last 15 min
 # Capacity limit: new rooms are refused once this many games are running (players already in a room are never kicked).
@@ -1947,6 +1976,49 @@ class Game:
         if self.phase == "roll":
             self.next_turn()
 
+    def threatened(self, c, pos):
+        """True when an opponent goti stands 1-6 squares behind this track square (and could hit it)."""
+        if pos < 0 or pos >= HB_:
+            return False
+        a = (START_AT[c] + pos) % RING
+        if a in SAFE_SQ:
+            return False
+        for o in self.players:
+            if o == c:
+                continue
+            for q in self.T[o]:
+                if 0 <= q < HB_ and 1 <= (a - (START_AT[o] + q) % RING) % RING <= 6:
+                    return True
+        return False
+
+    def suggest(self):
+        """The computer's choice of goti: reach home > cut > come out of the yard > safe square / home lane > run from danger > advance."""
+        c = self.players[self.cur]
+        best, best_sc = None, None
+        for i in self.movable(c):
+            p = self.T[c][i]
+            np_ = self.steps(c, p, self.roll_v)[-1]
+            sc = 0
+            if np_ == FIN_P_:
+                sc += 1000
+            vic = self.victims(c, np_)
+            if vic:
+                sc += 800 + 10 * len(vic)
+            if p < 0:
+                sc += 500
+            if HB_ <= np_ < FIN_P_:
+                sc += 250
+            elif 0 <= np_ < HB_ and (START_AT[c] + np_) % RING in SAFE_SQ:
+                sc += 200
+            if self.threatened(c, np_):
+                sc -= 180
+            if self.threatened(c, p):
+                sc += 120
+            sc += (np_ if np_ < HB_ else 60 + (np_ - HB_))      # tiny push to advance the leading goti
+            if best_sc is None or sc > best_sc:
+                best, best_sc = i, sc
+        return best
+
     def leave(self, c):
         if c not in self.T or c in self.left:
             return
@@ -2005,16 +2077,85 @@ class Room:
         self.last_log_t = time.time()   # time of the newest log entry (the 15 s turn timer is measured from here)
         self.game = None            # the Game (rules + the real token positions); phones only draw it
         self.rej = {}               # colour -> last time we sent that phone the real position
+        self.afk = {}               # colour -> timeouts in a row (a roll by the player resets it)
+        self.auto_seat = set()      # seats the computer plays (after AFK_LIMIT timeouts in a row), until the game ends
+        self.auto_t = {}            # colour -> last time the computer played for it (a late tap of the player is ignored quietly)
+        self.auto_due = None        # (colour, time): the move that follows an automatic roll
+        self.pend = {}              # colour -> real position waiting for a phone that uses the HTTP-poll transport
         self.seen = {}              # client id -> last long-poll time
         self.touch = time.time()
         self.lock = threading.RLock()
         self.cond = threading.Condition(self.lock)
 
+    def auto_roll(self, timeout):
+        """Roll for the player whose turn it is (caller holds the lock). timeout=True counts as a miss."""
+        g = self.game
+        c = g.cur_color()
+        v = self.next.pop(c, None) or RNG.randint(1, 6)
+        g.roll(v)
+        msg = {"t": "roll", "c": c, "v": v, "auto": 1}
+        if timeout:
+            self.afk[c] = self.afk.get(c, 0) + 1
+            msg["af"] = self.afk[c]
+        self.append(msg)
+        self.deal(c)
+        self.auto_t[c] = time.time()
+        if g.phase == "move":
+            self.auto_due = (c, time.time() + AUTO_MOVE_DELAY)
+        if timeout and self.afk[c] >= AFK_LIMIT and c not in self.auto_seat:
+            self.auto_seat.add(c)                                # three misses in a row: the computer takes charge until the end
+            self.append({"t": "auto", "c": c})
+
+    def auto_move(self):
+        g = self.game
+        c = g.cur_color()
+        i = g.suggest()
+        if i is None:
+            return
+        g.move(i)
+        self.append({"t": "move", "c": c, "i": i, "auto": 1})
+        self.auto_t[c] = time.time()
+        self.auto_due = None
+
+    def tick(self):
+        """Called about 3x a second for every room: plays for seats the computer owns, and finishes turns nobody finishes."""
+        with self.lock:
+            g = self.game
+            if not (self.started and g) or g.phase == "over":
+                return
+            now = time.time()
+            c = g.cur_color()
+            quiet = now - self.last_log_t
+            if self.auto_due and (g.phase != "move" or self.auto_due[0] != c):
+                self.auto_due = None
+            if c in self.auto_seat:                              # the computer plays this seat
+                if quiet >= AUTO_PLAY_DELAY and now - self.last_fix >= 1.5:
+                    if g.phase == "roll":
+                        self.auto_roll(False)
+                    elif g.phase == "move":
+                        self.auto_move()
+                return
+            if g.phase == "move":                                # rolled, but never picked a goti
+                if self.auto_due and now >= self.auto_due[1]:
+                    self.auto_move()
+                elif quiet >= TURN_SECS + 1 and now - self.last_fix >= REPAIR_GRACE:
+                    self.auto_move()
+            elif g.phase == "roll" and quiet >= TURN_SECS + 10 and now - self.last_fix >= REPAIR_GRACE:
+                self.auto_roll(True)                             # backstop: no phone reported the timeout
+
+    def reclaim(self, col):
+        """A player who quit comes back: the seat is theirs again - in the room AND in the game rules, and everyone is told."""
+        self.left.discard(col)
+        if self.game and col in self.game.left:
+            self.game.left.discard(col)
+            self.append({"t": "back", "c": col})
+        self.presence()
+
     def state_raw(self):
         """The REAL game position as one message. A phone that receives it just draws it - nothing to replay."""
         g = self.game
         return json.dumps({"t": "snap", "at": len(self.log), "s": g.state(), "k": g.key(), "win": g.win,
-                           "players": g.players, "lobby": self.lobby()}, separators=COMPACT)
+                           "players": g.players, "auto": sorted(self.auto_seat), "lobby": self.lobby()}, separators=COMPACT)
 
     def send_state(self, color, force=False):
         """Send ONE phone the real position (after a wrong / late action, a Sync press, or a disagreement)."""
@@ -2024,10 +2165,14 @@ class Room:
                 return
             self.rej[color] = self.last_fix = now
             raw = self.state_raw()
-            for q in self.conns.get(self.seats.get(color), []):
+            qs = self.conns.get(self.seats.get(color), [])
+            for q in qs:
                 q.put(raw)
                 if color in self.next:
                     q.put('{"t":"next","v":%d}' % self.next[color])
+            if not qs:                                   # phone without WebSocket: it picks the position up with its next poll
+                self.pend[color] = raw
+                self.cond.notify_all()
 
     def rebuild_game(self):
         """After a server restart: run the saved log through the rules again (instant) to get the real position back."""
@@ -2039,12 +2184,17 @@ class Room:
             elif g:
                 if t == "roll" and g.can_roll(c) and isinstance(m.get("v"), int) and 1 <= m["v"] <= 6:
                     g.roll(m["v"])
+                    self.afk[c] = m["af"] if m.get("af") else (self.afk.get(c, 0) if m.get("auto") else 0)
+                elif t == "auto":
+                    self.auto_seat.add(c)
                 elif t == "move" and g.can_move(c, m.get("i")):
                     g.move(m["i"])
                 elif t == "skip":
                     g.skip()
                 elif t == "left":
                     g.leave(c)
+                elif t == "back":
+                    g.left.discard(c)
                 elif t == "finish":
                     g.finish()
         self.game = g
@@ -2087,7 +2237,7 @@ class Room:
         with self.lock:
             msg["n"] = len(self.log) + 1
             raw = json.dumps(msg, separators=COMPACT)
-            if self.game and msg.get("t") in ("roll", "move", "skip", "left", "finish"):
+            if self.game and msg.get("t") in ("roll", "move", "skip", "left", "back", "finish"):
                 msg["k"] = self.game.key()                   # the real position after this message: phones check themselves against it
                 raw = json.dumps(msg, separators=COMPACT)
             self.last_log_t = time.time()
@@ -2321,16 +2471,14 @@ def api_join(d):
         if cid and cid in r.names:
             col = r.color_of(cid)
             if col in r.left:
-                r.left.discard(col)          # soft reclaim after accidental leave
-                r.presence()
+                r.reclaim(col)               # soft reclaim after accidental leave
             return {"id": cid, "color": col, "room": r.code}
 
         # 2. Name-based rejoin (lost session / second device) – always reclaim seat
         for c, existing_id in list(r.seats.items()):
             if r.names.get(existing_id) == name:
                 if c in r.left:
-                    r.left.discard(c)
-                    r.presence()
+                    r.reclaim(c)
                 # Already seated: hand back same id so tokens/state stay
                 return {"id": existing_id, "color": c, "room": r.code}
 
@@ -2348,6 +2496,19 @@ def api_join(d):
         r.names[cid] = name
         r.append(r.lobby())
     return {"id": cid, "color": col, "room": r.code}
+
+
+def _turn_watch():
+    """Background clock: lets the computer play the seats it owns and finishes turns that nobody finishes."""
+    while True:
+        time.sleep(0.35)
+        try:
+            with ROOMS_LOCK:
+                rooms = list(ROOMS.values())
+            for r in rooms:
+                r.tick()
+        except Exception as e:
+            print("turn watch:", e)
 
 
 def api_leave(d):
@@ -2418,31 +2579,34 @@ def api_send(d):
             pass
         elif t == "roll":
             g = r.game
-            if g and g.can_roll(color):
+            if color in r.auto_seat:
+                pass                                                 # the computer plays this seat now
+            elif g and g.can_roll(color):
                 v = r.next.pop(color, None) or RNG.randint(1, 6)   # the value this player was already told
                 g.roll(v)
+                r.afk[color] = 0                                     # the player acted: the "three misses in a row" start again
                 r.append({"t": "roll", "c": color, "v": v})
                 r.deal(color)                                        # and the one after it
-            else:
+            elif time.time() - r.auto_t.get(color, 0) > 5:
                 r.send_state(color)                                  # not your turn / too late: the phone is shown the real position
         elif t == "move":
             g, i = r.game, msg.get("i")
-            if g and g.can_move(color, i):
+            if color in r.auto_seat:
+                pass
+            elif g and g.can_move(color, i):
                 g.move(i)
                 r.append({"t": "move", "c": color, "i": i})
-            else:
+            elif time.time() - r.auto_t.get(color, 0) > 5:
                 r.send_state(color)
         elif t in ("resync", "need"):                            # Sync button / a phone that noticed a difference: send it the real position
             r.send_state(color, force=(t == "resync"))
-        elif t == "tmo":                                         # 15 s without a roll: skip that player - but only if the game is healthy
+        elif t == "tmo":                                         # TURN_SECS without a roll: the server rolls AND moves for that player
             g, n = r.game, msg.get("n")
             now = time.time()
-            if (g and g.phase == "roll" and isinstance(n, int) and n == len(r.log)                  # the phone is fully up to date
-                    and now - r.last_log_t >= TURN_SECS - 1                                         # really 15 s of silence
+            if (g and g.phase == "roll" and g.cur_color() not in r.auto_seat and isinstance(n, int) and n == len(r.log)   # phone fully up to date
+                    and now - r.last_log_t >= TURN_SECS - 1                                         # really that long without a roll
                     and now - r.last_fix >= REPAIR_GRACE):                                          # nobody is being repaired right now
-                c = g.cur_color()
-                g.skip()
-                r.append({"t": "skip", "c": c, "auto": 1})
+                r.auto_roll(True)
         elif t == "skip" and cid == r.host:
             g = r.game
             if g and g.phase == "roll":
@@ -2641,13 +2805,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 sr = r.state_raw()
                 r.last_fix = time.time()
                 after = len(r.log)
-            while len(r.log) <= after and not sr:
+            col = r.color_of(cid)
+            while len(r.log) <= after and not sr and not r.pend.get(col):
                 left = deadline - time.time()
                 if left <= 0:
                     break
                 r.cond.wait(min(left, 5))
                 r.seen[cid] = time.time()
-            msgs = ",".join(([sr] if sr else []) + r.logj[after:after + 300])
+            pr = r.pend.pop(col, None)
+            msgs = ",".join(([pr] if pr else []) + ([sr] if sr else []) + r.logj[after:after + 300])
             more = len(r.log) > after + 300
         self._send(200, '{"msgs":[%s],"more":%s,"on":%s}' % (msgs, "true" if more else "false", json.dumps(r.online_colors())))
 
@@ -2832,6 +2998,7 @@ def main():
     load_rooms()
     load_stats()
     threading.Thread(target=_saver, daemon=True).start()
+    threading.Thread(target=_turn_watch, daemon=True).start()
     hosted = "PORT" in os.environ                         # cloud hosts give a PORT
     port = int(os.environ.get("PORT", 8000))
     while True:

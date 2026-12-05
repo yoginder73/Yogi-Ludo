@@ -93,7 +93,18 @@ GAME FROZE, or ONE PLAYER CANNOT ROLL THE DICE?  (no more "sync")
  - After a server restart the saved game is rebuilt from its log in an instant.
  - 🔄 Sync (top-left) asks for the real position right now. Press it AGAIN within a minute to reload this phone only.
 
-15-SECOND TURN TIMER (online)
- A player who does not roll the dice within 15 seconds is skipped; the countdown "⏱ 15s" shows under the dice.
- The timer never skips anyone while a problem is being corrected: it waits during any redraw/reconnect and starts again
- from 15 afterwards (the server also refuses a skip within 10 s of a repair, or if any move happened meanwhile).
+15-SECOND TURN TIMER + COMPUTER PLAYER (online)
+ A countdown "⏱ 15s" shows under the dice for the player whose turn it is.
+ - Dice not rolled in 15 s: the server ROLLS for the player and MOVES a goti by itself (it does not wait for the player).
+   It picks like a sensible player: reach home > cut an opponent > come out of the yard > safe square / home lane >
+   run from danger > advance. A goti not chosen within 15 s after the player's own roll is moved the same way.
+ - 3 timeouts IN A ROW (any roll by the player himself starts the count again): the computer takes charge of that seat
+   and plays it until the game ends. Everybody sees "🤖 Computer plays for <name> now", the seat shows a 🤖, and
+   that player's taps are ignored. Works even if the phone is switched off, so the game never waits for a missing player.
+ - Never while a problem is being corrected: the timer waits during any reconnect / redraw and starts again from 15.
+ - The server keeps this through a restart (it is rebuilt from the saved game).
+ Test quickly: start the server with  LUDO_TURN_SECS=3  to use a 3-second timer instead of 15.
+
+POOJA THALI
+ When a goti enters its home, a golden pooja thali (diya + flowers) circles around it for a few seconds, with a temple
+ bell. In ⚡ Lite mode it is shorter.
