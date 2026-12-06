@@ -105,6 +105,10 @@ GAME FROZE, or ONE PLAYER CANNOT ROLL THE DICE?  (no more "sync")
  - The server keeps this through a restart (it is rebuilt from the saved game).
  Test quickly: start the server with  LUDO_TURN_SECS=3  to use a 3-second timer instead of 15.
 
-POOJA THALI
- When a goti enters its home, a golden pooja thali (diya + flowers) circles around it for a few seconds, with a temple
- bell. In ⚡ Lite mode it is shorter.
+WIDER PATH (Classic theme, phone held upright)
+ The board is taller than wide (cells 1 : 1.24), so the path is wider and easier to read. Gotis keep their size and stay
+ round; the dice is not part of the board and stays square. On a sideways screen the board stays square.
+
+GRIHA PRAVESH (when a goti enters its home)
+ Golden rays, a turning rangoli flower and a ring of diyas that light up one by one appear around that goti (the goti
+ stays visible on top), with a "GRIHA PRAVESH - <name> reached home!" banner and a temple bell. Shorter in Lite mode.
