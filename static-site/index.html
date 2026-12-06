@@ -365,11 +365,18 @@ input::placeholder{color:#ffffffaa}
 @keyframes rice{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx,8px),20px);opacity:0}}
 #tools{position:fixed;top:8px;right:8px;z-index:6;display:flex;gap:6px}
 #tools button{padding:5px 10px;font-size:12px;background:rgba(255,255,255,.18)}
-.thali{position:fixed;width:0;height:0;pointer-events:none;z-index:45}
-.thali .ring{position:absolute;border-radius:50%;border:2px dashed rgba(255,214,102,.7);box-shadow:0 0 12px rgba(255,190,70,.45)}
-.thali .pl{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;
-  background:radial-gradient(circle at 35% 30%,#fff3c4,#f6c453 45%,#b9791b 100%);border:2px solid #8a5a12;box-shadow:0 0 14px 4px rgba(255,200,80,.8),inset 0 0 6px rgba(120,60,0,.6)}
-.thali .pl i{position:absolute;font-style:normal;font-size:9px}
+/* classic theme, phone held upright: the path is WIDER - taller rectangular cells (1 : 1.24). Gotis keep their size and stay round; the dice is not part of the board and stays square. */
+@media (orientation:portrait){
+ body.theme-classic #board{--bh:1.24;--bs:min(98vw,calc((100vh - 212px)/1.24),760px);--bs:min(98vw,calc((100dvh - 212px)/1.24),760px);height:calc(var(--bs)*1.24)}
+ body.theme-classic .tk{height:auto!important;aspect-ratio:1/1}
+}
+/* GRIHA PRAVESH: golden rays + rangoli flower + a ring of diyas light up around the goti that reached home (below the gotis, so the goti stays visible) */
+.gp{position:absolute;width:0;height:0;pointer-events:none;z-index:4}
+.gp>*{position:absolute;left:0;top:0;pointer-events:none}
+.gp .dy{filter:drop-shadow(0 0 10px #ff8a00) drop-shadow(0 0 4px #fff);line-height:1;text-align:center}
+.gp-bn{position:fixed;z-index:46;pointer-events:none;text-align:center;padding:7px 6px;border-radius:30px;font:800 19px/1.15 system-ui,sans-serif;color:#4a2300;
+  background:linear-gradient(180deg,#fff6c9,#ffc93a);border:3px solid #7a3f00;box-shadow:0 0 0 2px #fff,0 6px 22px rgba(0,0,0,.6)}
+.gp-bn small{display:block;font-size:13px;letter-spacing:1px;font-weight:700}
 #tmr{font-size:12px;text-align:center;opacity:.85;margin-top:2px}
 #tmr.low{color:#ff8a8a;font-weight:700;opacity:1}
 #net{position:fixed;bottom:8px;left:8px;right:auto;font-size:11px;z-index:6;padding:2px 9px;border-radius:10px;background:rgba(0,0,0,.4)}
@@ -1016,13 +1023,13 @@ function sfxThud(){if(muted||FAST)return;const t=now();tone('sine',210,70,t,.16,
    hops beside it, winds up slowly and smashes it. trail = [[x,y],...] board-cell coordinates of the squares crossed. */
 async function hammerHit(c,i,v,onHit,after,trail){
   if(FAST||!trail||trail.length<2){onHit&&onHit();after&&after();return}
-  const g0=gen,bd=$('#board'),br=bd.getBoundingClientRect(),W=br.width,cs=W/N,kel=tokEl[c][i],vs=v.map(([o,j])=>tokEl[o][j]),K=ms=>ms*KILL_SLOW;
+  const g0=gen,bd=$('#board'),br=bd.getBoundingClientRect(),W=br.width,H=br.height,cs=W/N,csy=H/N,kel=tokEl[c][i],vs=v.map(([o,j])=>tokEl[o][j]),K=ms=>ms*KILL_SLOW;
   const ctr=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2-br.left,r.top+r.height/2-br.top,r.width]};
   const [vx,vy,sz]=ctr(vs[0]),S=sz*HAMMER_SIZE,R=.76*S;
   const dir=(br.left+vx+1.45*S<=innerWidth)?1:-1;            /* strike from the right side unless the screen edge is too near */
-  const pts=trail.map(p=>[p[0]*cs,p[1]*cs]),strike=[vx+dir*R,vy];
+  const pts=trail.map(p=>[p[0]*cs,p[1]*csy]),strike=[vx+dir*R,vy];
   /* effects layer above the board, so the hammer is never clipped at the board edge */
-  const fx=document.createElement('div');fx.style.cssText=`position:fixed;left:${br.left}px;top:${br.top}px;width:${W}px;height:${W}px;z-index:27;pointer-events:none;overflow:visible`;
+  const fx=document.createElement('div');fx.style.cssText=`position:fixed;left:${br.left}px;top:${br.top}px;width:${W}px;height:${H}px;z-index:27;pointer-events:none;overflow:visible`;
   const w=document.createElement('div');w.style.cssText='position:absolute;left:0;top:0;width:0;height:0;will-change:transform';
   const h=document.createElement('div');h.style.cssText=`position:absolute;width:${S}px;height:${S}px;left:${-S/2}px;top:${-.94*S}px;transform-origin:50% 94%`;
   const sq=document.createElement('div');sq.style.cssText='width:100%;height:100%;transform-origin:50% 94%';sq.innerHTML=HAMMER_SVG;
@@ -1136,19 +1143,30 @@ $('#snd').onpointerdown=e=>{e.preventDefault();muted=!muted;$('#snd').textConten
 function toast(txt){if(FAST)return;const t=$('#toast');t.textContent=txt;t.classList.remove('show');void t.offsetWidth;t.classList.add('show')}
 function flash(col){if(FAST)return;const d=document.createElement('div');Object.assign(d.style,{position:'fixed',inset:0,zIndex:25,pointerEvents:'none',background:`radial-gradient(circle,${col}99,transparent 70%)`});
   document.body.appendChild(d);d.animate([{opacity:0},{opacity:1},{opacity:0}],{duration:700}).onfinish=()=>d.remove()}
-/* ---- POOJA THALI: a golden plate with a diya and flowers circles the goti that has just reached home ---- */
-function poojaThali(el){
-  if(FAST||!el)return;
-  const lite=document.body.classList.contains('lite'),r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-  const cell=(($('#board').getBoundingClientRect().width)||300)/N,rad=Math.max(26,cell*1.2),loops=lite?1:3,dur=lite?1700:3800;
-  const box=document.createElement('div');box.className='thali';box.style.left=cx+'px';box.style.top=cy+'px';
-  const ring=document.createElement('div');ring.className='ring';ring.style.cssText=`left:${-rad}px;top:${-rad}px;width:${rad*2}px;height:${rad*2}px`;
-  const pl=document.createElement('div');pl.className='pl';pl.style.left=rad+'px';pl.style.top='0px';
-  pl.innerHTML='🪔<i style="left:1px;top:0">🌼</i><i style="right:1px;top:0">🌼</i><i style="left:11px;bottom:-2px">🌺</i>';
-  box.append(ring,pl);document.body.appendChild(box);
-  box.animate([{transform:'rotate(0deg)'},{transform:`rotate(${360*loops}deg)`}],{duration:dur,easing:'linear'});     /* the thali goes round and round the goti */
-  pl.animate([{transform:'rotate(0deg)'},{transform:`rotate(${-360*loops}deg)`}],{duration:dur,easing:'linear'});     /* ...and stays upright */
-  box.animate([{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.84},{opacity:0}],{duration:dur}).onfinish=()=>box.remove()}
+/* ---- GRIHA PRAVESH: the goti that reaches home gets golden rays, a turning rangoli flower and a ring of diyas that light up one by one ---- */
+function grihaPravesh(c,i){
+  if(FAST)return;
+  const lite=document.body.classList.contains('lite'),bd=$('#board'),br=bd.getBoundingClientRect(),tk=tokEl[c][i];if(!tk||!br.width)return;
+  const k=Math.max(.6,br.width/411),dur=lite?2400:4400,fx=document.createElement('div');fx.className='gp';
+  fx.style.left=tk.style.left;fx.style.top=tk.style.top;                                   /* centred on the goti (same % position as the goti) */
+  const add=(el,css)=>{el.style.cssText+=css;fx.appendChild(el);return el};
+  if(!lite){const RR=150*k,rays=add(document.createElement('div'),`left:${-RR}px;top:${-RR}px;width:${2*RR}px;height:${2*RR}px;border-radius:50%;background:repeating-conic-gradient(rgba(255,214,90,.85) 0 9deg,rgba(255,214,90,0) 9deg 18deg);-webkit-mask:radial-gradient(circle,#000 25%,transparent 70%);mask:radial-gradient(circle,#000 25%,transparent 70%)`);
+    rays.animate([{transform:'rotate(0deg)'},{transform:'rotate(120deg)'}],{duration:dur,easing:'linear'})}
+  const P=70*k,fl=document.createElement('div');
+  fl.innerHTML=`<svg width="${2*P+20*k}" height="${2*P+20*k}" viewBox="-90 -90 180 180" style="display:block;filter:drop-shadow(0 0 10px #fff)">`+
+    [0,1,2,3,4,5,6,7].map(n=>`<ellipse cx="0" cy="-52" rx="15" ry="30" fill="${['#ff3d71','#ffd23f','#ff7a00','#ff3d71'][n%4]}" stroke="#fff" stroke-width="3" transform="rotate(${n*45})"/>`).join('')+
+    [0,1,2,3,4,5,6,7].map(n=>`<circle cx="0" cy="-70" r="5" fill="#fff" transform="rotate(${n*45+22})"/>`).join('')+`<circle r="26" fill="#fff6c9" stroke="#d98a00" stroke-width="4"/></svg>`;
+  add(fl,`left:${-(P+10*k)}px;top:${-(P+10*k)}px`);
+  fl.animate([{transform:'rotate(0deg) scale(.2)',opacity:0},{transform:'rotate(90deg) scale(1.08)',opacity:1,offset:.18},{transform:'rotate(300deg) scale(1)',opacity:1,offset:.85},{transform:'rotate(360deg) scale(1)',opacity:0}],{duration:dur,easing:'ease-out'});
+  const nD=lite?6:10,R=118*k;
+  for(let n=0;n<nD;n++){const a=n/nD*6.283-1.57,d=document.createElement('div');d.className='dy';d.textContent='🪔';
+    add(d,`left:${Math.cos(a)*R-22*k}px;top:${Math.sin(a)*R-24*k}px;width:${44*k}px;font-size:${40*k}px;opacity:0`);
+    d.animate([{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'scale(1.25)',offset:.1},{opacity:1,transform:'scale(1)',offset:.16},{opacity:1,transform:'scale(1.12)',offset:.5},{opacity:1,transform:'scale(1)',offset:.84},{opacity:0,transform:'scale(.6)'}],
+      {duration:dur-n*(lite?90:150),delay:n*(lite?90:150),fill:'both',easing:'ease-out'})}      /* lamps light up one after another, clockwise */
+  bd.appendChild(fx);setTimeout(()=>fx.remove(),dur+400);
+  const bn=document.createElement('div');bn.className='gp-bn';bn.innerHTML='🪔 GRIHA PRAVESH 🪔<small>'+pn(c)+' reached home!</small>';
+  const bw=Math.min(250,br.width*.7);bn.style.cssText+=`left:${br.left+br.width/2-bw/2}px;top:${Math.max(4,br.top+14)}px;width:${bw}px`;document.body.appendChild(bn);
+  bn.animate([{opacity:0,transform:'translateY(-14px) scale(.8)'},{opacity:1,transform:'none',offset:.12},{opacity:1,transform:'none',offset:.8},{opacity:0,transform:'translateY(-8px)'}],{duration:dur*.8,easing:'ease-out'}).onfinish=()=>bn.remove()}
 function burst(el,n=36,cols=Object.values(HEX)){if(FAST)return;n=Math.min(n,28);const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
   for(let i=0;i<n;i++){const p=document.createElement('div');
     Object.assign(p.style,{position:'fixed',left:cx+'px',top:cy+'px',width:'10px',height:'10px',borderRadius:'50%',background:cols[i%cols.length],zIndex:40,pointerEvents:'none'});
@@ -1302,8 +1320,8 @@ function startSpin(){spinning=true;const sc=$('#scene');sc.classList.remove('wai
   cube.style.transition='transform 1.6s linear';cube.style.transform=`${TILT} rotateX(1440deg) rotateY(1800deg)`;sfxRoll()}
 function stopSpin(){spinning=false;const sc=$('#scene');sc.classList.remove('rolling');sc.style.animationDuration='';cube.style.transition='none';cube.style.transform=`${TILT} rotateX(0deg) rotateY(0deg)`}
 function thumbsDown(c){   /* three sixes: a big 👎 falls on the player's start square */
-  if(FAST)return;const bd=$('#board'),cs=bd.getBoundingClientRect().width/N,[x,y]=PATH[START[c]],d=document.createElement('div');
-  d.className='thumb';d.style.cssText=`left:${(x+.5)*cs}px;top:${(y+.5)*cs}px;width:${cs*3.4}px;height:${cs*3.4}px;font-size:${cs*2.4}px`;d.textContent='👎';
+  if(FAST)return;const bd=$('#board'),bb=bd.getBoundingClientRect(),cs=bb.width/N,csy=bb.height/N,[x,y]=PATH[START[c]],d=document.createElement('div');
+  d.className='thumb';d.style.cssText=`left:${(x+.5)*cs}px;top:${(y+.5)*csy}px;width:${cs*3.4}px;height:${cs*3.4}px;font-size:${cs*2.4}px`;d.textContent='👎';
   bd.appendChild(d);sfxBuzz();setTimeout(()=>d.remove(),2400)}
 async function rollDice(forced){if(busy||phase!=='roll')return;busy=true;phase='rolling';const g=gen,sc=$('#scene'),c=players[cur];
   const was=spinning;spinning=false;A();sc.classList.remove('wait','six','sad');if(!was){sc.classList.add('rolling');sc.style.animationDuration=SP+'s';sfxRoll()}
@@ -1341,7 +1359,7 @@ async function doMove(c,i){if(busy||phase!=='move')return;const list=stepsList(c
     await hammerHit(c,i,v,()=>{sfxKill();showToon('toonL',2900);flash('#ffb000');toast('🥁 Chal haat!')},()=>{v.forEach(([o,j])=>T[o][j]=-1);killed[c]=true;place()},trail);
     if(g!==gen)return;
     burst(tokEl[c][i],50,[HEX[c],'#fff','#ffd23f']);extra=true;await sleep(600);if(g!==gen)return}
-  if(np===FIN_P){sfxShehnai();poojaThali(tokEl[c][i]);sfxBell();showToon('toonR',3500);toast('🏠 Griha Pravesh!');burst(tokEl[c][i],40);extra=true;await sleep(400);if(g!==gen)return}
+  if(np===FIN_P){sfxShehnai();grihaPravesh(c,i);sfxBell();showToon('toonR',3500);burst(tokEl[c][i],40);extra=true;await sleep(400);if(g!==gen)return}
   if(T[c].filter(x=>x===FIN_P).length>=WINN&&!finished.includes(c)){finished.push(c);yardNames();if(finished.length===1&&!FAST)celebrate();   /* first finisher only: clip + fireworks. ranked 1st, 2nd... game goes on until one player is left */
     if(players.filter(q=>!isOut(q)).length<=1){endGame(c);return}
     toast('🏅 '+pn(c)+' finished #'+finished.length);burst(tokEl[c][i],50);await sleep(900);if(g!==gen)return;nextTurn();return}
