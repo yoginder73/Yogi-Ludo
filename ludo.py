@@ -316,10 +316,10 @@ body.theme-classic .yard-bevel{position:absolute;inset:0;z-index:0;border-radius
     linear-gradient(225deg,rgba(0,0,0,.16) 0%,transparent 42%)}
 body.theme-classic .yard-petal{position:absolute;left:50%;top:50%;width:78%;height:78%;transform:translate(-50%,-50%);z-index:1;opacity:.95}
 body.theme-classic .yard-petal svg{width:100%;height:100%;display:block}
-body.theme-classic .yard-disc{position:absolute;left:50%;top:50%;width:38%;height:38%;transform:translate(-50%,-50%);
+body.theme-classic .yard-disc{position:absolute;left:50%;top:50%;width:38%;height:auto;aspect-ratio:1/1;transform:translate(-50%,-50%);
   border-radius:50%;z-index:2;background:rgba(255,255,255,.28);box-shadow:inset 0 0 14px rgba(255,255,255,.5),0 0 0 2px rgba(255,255,255,.3)}
 body.theme-classic .yard-pits{position:absolute;inset:0;z-index:3}
-body.theme-classic .yard-pit{position:absolute;width:20%;height:20%;border-radius:50%;
+body.theme-classic .yard-pit{position:absolute;width:calc(var(--bs)/15*.92);height:calc(var(--bs)/15*.92);border-radius:50%;
   background:rgba(0,0,0,.22);box-shadow:inset 0 2px 6px rgba(0,0,0,.4),0 0 0 2px rgba(255,255,255,.4);
   transform:translate(-50%,-50%)}
 body.theme-classic .yard-pit:nth-child(1){left:30%;top:30%}
@@ -419,10 +419,9 @@ input::placeholder{color:#ffffffaa}
  body.theme-classic #board{--bh:1.24;--bs:min(98vw,calc((100vh - 212px)/1.24),760px);--bs:min(98vw,calc((100dvh - 212px)/1.24),760px);height:calc(var(--bs)*1.24)}
  body.theme-classic .tk{height:auto!important;aspect-ratio:1/1}
 }
-/* GRIHA PRAVESH: golden rays + rangoli flower + a ring of diyas light up around the goti that reached home (below the gotis, so the goti stays visible) */
+/* GRIHA PRAVESH: golden rays + a turning rangoli flower around the goti that reached home (below the gotis, so the goti stays visible) */
 .gp{position:absolute;width:0;height:0;pointer-events:none;z-index:4}
 .gp>*{position:absolute;left:0;top:0;pointer-events:none}
-.gp .dy{filter:drop-shadow(0 0 10px #ff8a00) drop-shadow(0 0 4px #fff);line-height:1;text-align:center}
 .gp-bn{position:fixed;z-index:46;pointer-events:none;text-align:center;padding:7px 6px;border-radius:30px;font:800 19px/1.15 system-ui,sans-serif;color:#4a2300;
   background:linear-gradient(180deg,#fff6c9,#ffc93a);border:3px solid #7a3f00;box-shadow:0 0 0 2px #fff,0 6px 22px rgba(0,0,0,.6)}
 .gp-bn small{display:block;font-size:13px;letter-spacing:1px;font-weight:700}
@@ -909,7 +908,7 @@ let FAST=false,SP=.5,BACKLOG=0;try{const v=parseFloat(localStorage.getItem('ludo
 const sleep=ms=>new Promise(r=>setTimeout(r,FAST?0:ms*SP*(BACKLOG>2?.15:1)));
 
 /* ---------- build board ---------- */
-const grid=$('#grid'),yardNm={};grid.style.gridTemplate=`repeat(${N},1fr)/repeat(${N},1fr)`;
+const grid=$('#grid'),yardNm={},yardPit={};grid.style.gridTemplate=`repeat(${N},1fr)/repeat(${N},1fr)`;
 function cell(x,y,cls,col,txt){const d=document.createElement('div');d.className=cls;d.style.gridColumn=x+1;d.style.gridRow=y+1;
   if(col){
     // Always store solid colour; themes style via CSS. Inline solid prevents dark/wrong fills.
@@ -928,7 +927,7 @@ COLORS.forEach(c=>{const [ox,oy]=YOFF[c];
   const disc=document.createElement('div');disc.className='yard-disc';y.appendChild(disc);
   const pits=document.createElement('div');pits.className='yard-pits';
   for(let i=0;i<4;i++){const p=document.createElement('div');p.className='yard-pit';pits.appendChild(p)}
-  y.appendChild(pits);
+  y.appendChild(pits);yardPit[c]=[...pits.children];
   const atom=document.createElement('div');atom.className='yard-atom';atom.innerHTML="<svg viewBox='0 0 100 100' aria-hidden='true'><g fill='none' stroke='rgba(255,255,255,.92)' stroke-width='3.2' stroke-linecap='round'><ellipse cx='50' cy='50' rx='38' ry='16' transform='rotate(0 50 50)'/><ellipse cx='50' cy='50' rx='38' ry='16' transform='rotate(60 50 50)'/><ellipse cx='50' cy='50' rx='38' ry='16' transform='rotate(120 50 50)'/></g><circle cx='50' cy='32' r='5.2' fill='rgba(255,255,255,.95)'/><circle cx='50' cy='68' r='5.2' fill='rgba(255,255,255,.95)'/><circle cx='32' cy='50' r='5.2' fill='rgba(255,255,255,.95)'/><circle cx='68' cy='50' r='5.2' fill='rgba(255,255,255,.95)'/><circle cx='50' cy='50' r='7' fill='none' stroke='rgba(255,255,255,.5)' stroke-width='1.5'/></svg>";y.appendChild(atom);
   const yi=document.createElement('div');yi.className='yi';yi.style.gridArea=`${oy+2}/${ox+2}/${oy+L}/${ox+L}`;yi.style.margin=`calc(var(--bs)/${N}*.2)`;{const yn=document.createElement('div'),a=document.createElement('span'),b=document.createElement('span');yn.className='yn';a.className='a';b.className='b';yn.append(a,b);yi.appendChild(yn);yardNm[c]={box:yn,a,b}}grid.appendChild(yi)});
 PATH.forEach(([x,y],i)=>{
@@ -1192,26 +1191,21 @@ $('#snd').onpointerdown=e=>{e.preventDefault();muted=!muted;$('#snd').textConten
 function toast(txt){if(FAST)return;const t=$('#toast');t.textContent=txt;t.classList.remove('show');void t.offsetWidth;t.classList.add('show')}
 function flash(col){if(FAST)return;const d=document.createElement('div');Object.assign(d.style,{position:'fixed',inset:0,zIndex:25,pointerEvents:'none',background:`radial-gradient(circle,${col}99,transparent 70%)`});
   document.body.appendChild(d);d.animate([{opacity:0},{opacity:1},{opacity:0}],{duration:700}).onfinish=()=>d.remove()}
-/* ---- GRIHA PRAVESH: the goti that reaches home gets golden rays, a turning rangoli flower and a ring of diyas that light up one by one ---- */
+/* ---- GRIHA PRAVESH: the goti that reaches home gets golden rays and a turning rangoli flower ---- */
 function grihaPravesh(c,i){
   if(FAST)return;
   const lite=document.body.classList.contains('lite'),bd=$('#board'),br=bd.getBoundingClientRect(),tk=tokEl[c][i];if(!tk||!br.width)return;
-  const k=Math.max(.6,br.width/411),dur=lite?2400:4400,fx=document.createElement('div');fx.className='gp';
+  const k=Math.max(.6,br.width/411),dur=lite?1700:2900,fx=document.createElement('div');fx.className='gp';
   fx.style.left=tk.style.left;fx.style.top=tk.style.top;                                   /* centred on the goti (same % position as the goti) */
   const add=(el,css)=>{el.style.cssText+=css;fx.appendChild(el);return el};
-  if(!lite){const RR=150*k,rays=add(document.createElement('div'),`left:${-RR}px;top:${-RR}px;width:${2*RR}px;height:${2*RR}px;border-radius:50%;background:repeating-conic-gradient(rgba(255,214,90,.85) 0 9deg,rgba(255,214,90,0) 9deg 18deg);-webkit-mask:radial-gradient(circle,#000 25%,transparent 70%);mask:radial-gradient(circle,#000 25%,transparent 70%)`);
+  if(!lite){const RR=118*k,rays=add(document.createElement('div'),`left:${-RR}px;top:${-RR}px;width:${2*RR}px;height:${2*RR}px;border-radius:50%;background:repeating-conic-gradient(rgba(255,214,90,.85) 0 9deg,rgba(255,214,90,0) 9deg 18deg);-webkit-mask:radial-gradient(circle,#000 25%,transparent 70%);mask:radial-gradient(circle,#000 25%,transparent 70%)`);
     rays.animate([{transform:'rotate(0deg)'},{transform:'rotate(120deg)'}],{duration:dur,easing:'linear'})}
-  const P=70*k,fl=document.createElement('div');
+  const P=58*k,fl=document.createElement('div');
   fl.innerHTML=`<svg width="${2*P+20*k}" height="${2*P+20*k}" viewBox="-90 -90 180 180" style="display:block;filter:drop-shadow(0 0 10px #fff)">`+
     [0,1,2,3,4,5,6,7].map(n=>`<ellipse cx="0" cy="-52" rx="15" ry="30" fill="${['#ff3d71','#ffd23f','#ff7a00','#ff3d71'][n%4]}" stroke="#fff" stroke-width="3" transform="rotate(${n*45})"/>`).join('')+
     [0,1,2,3,4,5,6,7].map(n=>`<circle cx="0" cy="-70" r="5" fill="#fff" transform="rotate(${n*45+22})"/>`).join('')+`<circle r="26" fill="#fff6c9" stroke="#d98a00" stroke-width="4"/></svg>`;
   add(fl,`left:${-(P+10*k)}px;top:${-(P+10*k)}px`);
   fl.animate([{transform:'rotate(0deg) scale(.2)',opacity:0},{transform:'rotate(90deg) scale(1.08)',opacity:1,offset:.18},{transform:'rotate(300deg) scale(1)',opacity:1,offset:.85},{transform:'rotate(360deg) scale(1)',opacity:0}],{duration:dur,easing:'ease-out'});
-  const nD=lite?6:10,R=118*k;
-  for(let n=0;n<nD;n++){const a=n/nD*6.283-1.57,d=document.createElement('div');d.className='dy';d.textContent='🪔';
-    add(d,`left:${Math.cos(a)*R-22*k}px;top:${Math.sin(a)*R-24*k}px;width:${44*k}px;font-size:${40*k}px;opacity:0`);
-    d.animate([{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'scale(1.25)',offset:.1},{opacity:1,transform:'scale(1)',offset:.16},{opacity:1,transform:'scale(1.12)',offset:.5},{opacity:1,transform:'scale(1)',offset:.84},{opacity:0,transform:'scale(.6)'}],
-      {duration:dur-n*(lite?90:150),delay:n*(lite?90:150),fill:'both',easing:'ease-out'})}      /* lamps light up one after another, clockwise */
   bd.appendChild(fx);setTimeout(()=>fx.remove(),dur+400);
   const bn=document.createElement('div');bn.className='gp-bn';bn.innerHTML='🪔 GRIHA PRAVESH 🪔<small>'+pn(c)+' reached home!</small>';
   const bw=Math.min(250,br.width*.7);bn.style.cssText+=`left:${br.left+br.width/2-bw/2}px;top:${Math.max(4,br.top+14)}px;width:${bw}px`;document.body.appendChild(bn);
@@ -1293,7 +1287,16 @@ function newGame(res){gen++;markProg();gameT0=Date.now();statDone=false;gameName
     e.style.background=`radial-gradient(circle at 30% 24%,#ffffff 0%,${HEX[c]} 36%,${HEX[c]} 62%,#00000055 100%)`;e.style.color=HEX[c];$('#board').appendChild(e);return e})});
   cur=res?res.cur:0;busy=false;sixCount=res&&res.six||0;snap=res&&res.snap||null;yardNames();place();startTurn()}
 
-function coord(c,i,p){if(p<0){const [ox,oy]=YOFF[c];return [SPOT[i][0]+ox,SPOT[i][1]+oy]}
+/* classic theme: a goti in the yard stands exactly on the centre of its circle (measured from the circle itself, so it is right on any board shape / size) */
+let pitK='',pitXY={};
+function yardSpot(c,i){
+  if(!document.body.classList.contains('theme-classic'))return null;
+  const b=$('#board').getBoundingClientRect();if(!b.width||!b.height)return null;
+  const k=b.width+'x'+b.height;if(k!==pitK){pitK=k;pitXY={}}
+  const key=c+i;if(!pitXY[key]){const pit=yardPit[c]&&yardPit[c][i];if(!pit)return null;const r=pit.getBoundingClientRect();if(!r.width)return null;
+    pitXY[key]=[(r.left+r.width/2-b.left)/(b.width/N),(r.top+r.height/2-b.top)/(b.height/N)]}
+  return pitXY[key]}
+function coord(c,i,p){if(p<0){const sp=yardSpot(c,i);if(sp)return sp;const [ox,oy]=YOFF[c];return [SPOT[i][0]+ox,SPOT[i][1]+oy]}
   if(p<HB){const q=PATH[(START[c]+p)%R];return [q[0]+.5,q[1]+.5]}
   if(p-HB<L-1){const q=HOME[c][p-HB];return [q[0]+.5,q[1]+.5]}
   return FIN[c]}
@@ -1692,14 +1695,16 @@ $('#rsNew').onclick=()=>{$('#resume').classList.add('hide');$('#setup').classLis
 
 /* ========== THEME ========== */
 function applyTheme(name){
-  name = name || 'glass';
+  name = name || 'glass';pitK='';
   document.body.classList.remove('theme-glass','theme-classic','theme-arena','theme-neon');
   if(name !== 'glass') document.body.classList.add('theme-'+name);
   try{localStorage.setItem('ludoTheme', name)}catch(e){}
   document.querySelectorAll('#themePick button, #themePick2 button, #themePick3 button, #themePick4 button').forEach(b=>{
     b.classList.toggle('on', (b.getAttribute('data-theme')||'')===name);
   });
+  setTimeout(()=>{try{pitK='';place()}catch(e){}},60);   /* gotis in the yard re-seat on their circles for the new theme */
 }
+{let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{try{pitK='';place()}catch(e){}},150)})}
 (function(){
   let t='glass';
   try{t=localStorage.getItem('ludoTheme')||'glass';if(t==='neon')t='arena'}catch(e){}

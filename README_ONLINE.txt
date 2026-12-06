@@ -109,6 +109,9 @@ WIDER PATH (Classic theme, phone held upright)
  The board is taller than wide (cells 1 : 1.24), so the path is wider and easier to read. Gotis keep their size and stay
  round; the dice is not part of the board and stays square. On a sideways screen the board stays square.
 
+CLASSIC YARD
+ In the Classic theme the circles in each yard are round and every goti in the yard stands exactly on the centre of its circle.
+
 GRIHA PRAVESH (when a goti enters its home)
- Golden rays, a turning rangoli flower and a ring of diyas that light up one by one appear around that goti (the goti
- stays visible on top), with a "GRIHA PRAVESH - <name> reached home!" banner and a temple bell. Shorter in Lite mode.
+ Golden rays and a turning rangoli flower appear around that goti (the goti stays visible on top), with a
+ "GRIHA PRAVESH - <name> reached home!" banner and a temple bell. About 3 seconds; shorter in Lite mode.
